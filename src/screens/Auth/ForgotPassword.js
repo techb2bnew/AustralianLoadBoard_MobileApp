@@ -1,0 +1,110 @@
+import React, { useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import { AppButton, AppInput, AppText, AuthLayout, OtpInput, StepBar, SuccessModal } from "../../components/common";
+import { TEXT } from "../../constants/constant";
+import { BaseStyle } from "../../constants/Style";
+import { spacings, style as fonts } from "../../constants/Fonts";
+import { primaryColor } from "../../constants/Color";
+import { validateEmailOnly, validateNewPassword, validateOtp } from "./validation";
+
+const T = TEXT.forgot;
+const RESEND_SECONDS = 30;
+
+// Step 0: email -> 1: code -> 2: new password -> success modal
+const ForgotPassword = ({ navigation }) => {
+  const [step, setStep] = useState(0);
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState({});
+  const [seconds, setSeconds] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (seconds <= 0) return undefined;
+    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [seconds]);
+
+  const next = (errs, go) => {
+    setErrors(errs);
+    if (Object.keys(errs).length === 0) go();
+  };
+
+  const sendCode = () => next(validateEmailOnly({ email }), () => { setStep(1); setSeconds(RESEND_SECONDS); });
+  const verify = () => next(validateOtp({ otp }), () => setStep(2));
+  const reset = () => next(validateNewPassword({ password, confirm }), () => setDone(true));
+  const resend = () => { setOtp(""); setSeconds(RESEND_SECONDS); };
+
+  const back = () => {
+    setErrors({});
+    if (step === 0) navigation.goBack();
+    else setStep(step - 1);
+  };
+
+  const head = [
+    { title: T.emailTitle, subtitle: T.emailSubtitle },
+    { title: T.otpTitle, subtitle: `${T.otpSubtitle} ${email.trim()}` },
+    { title: T.newTitle, subtitle: T.newSubtitle },
+  ][step];
+
+  return (
+    <AuthLayout title={head.title} subtitle={head.subtitle} onBack={back}>
+      <StepBar steps={T.steps} current={step} />
+
+      {step === 0 ? (
+        <>
+          <AppInput
+            label={TEXT.login.email} icon="mail-outline" placeholder={TEXT.login.emailPlaceholder}
+            value={email} onChangeText={(v) => { setEmail(v); setErrors({}); }} error={errors.email}
+            keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
+          />
+          <AppButton title={T.sendCode} onPress={sendCode} style={{ marginTop: spacings.normal }} />
+        </>
+      ) : null}
+
+      {step === 1 ? (
+        <>
+          <AppText variant="label" style={{ marginBottom: spacings.normal }}>{T.otpLabel}</AppText>
+          <OtpInput value={otp} onChange={(v) => { setOtp(v); setErrors({}); }} error={errors.otp} />
+          <AppButton title={T.verify} onPress={verify} />
+          <View style={[BaseStyle.alignItemsCenter, { marginTop: spacings.ExtraLarge }]}>
+            {seconds > 0 ? (
+              <AppText variant="body" muted>{`${T.resendIn} 0:${String(seconds).padStart(2, "0")}`}</AppText>
+            ) : (
+              <Pressable onPress={resend}><AppText variant="body" color={primaryColor} style={fonts.fontWeightMedium1x}>{T.resend}</AppText></Pressable>
+            )}
+            <Pressable onPress={back} style={{ marginTop: spacings.large }}>
+              <AppText variant="label" muted>{T.wrongEmail}</AppText>
+            </Pressable>
+          </View>
+        </>
+      ) : null}
+
+      {step === 2 ? (
+        <>
+          <AppInput
+            label={T.newPassword} icon="lock-closed-outline" placeholder={T.newPasswordPlaceholder}
+            value={password} onChangeText={(v) => { setPassword(v); setErrors({}); }} error={errors.password} secure
+          />
+          <AppInput
+            label={T.confirmPassword} icon="lock-closed-outline" placeholder={T.confirmPasswordPlaceholder}
+            value={confirm} onChangeText={(v) => { setConfirm(v); setErrors({}); }} error={errors.confirm} secure
+          />
+          <AppButton title={T.reset} onPress={reset} style={{ marginTop: spacings.normal }} />
+        </>
+      ) : null}
+
+      <SuccessModal
+        visible={done}
+        title={T.successTitle}
+        message={T.successMessage}
+        buttonText={T.successButton}
+        onPress={() => { setDone(false); navigation.popToTop(); }}
+      />
+    </AuthLayout>
+  );
+};
+
+export default ForgotPassword;
