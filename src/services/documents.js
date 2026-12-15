@@ -34,8 +34,8 @@ export const getDocsState = async () => {
 };
 
 // source: "camera" | "gallery". Resolves { asset } | { cancelled } | { error }
-export const pickImage = async (source) => {
-  const res = await (source === "camera" ? launchCamera : launchImageLibrary)(IMAGE_OPTIONS);
+export const pickImage = async (source, options) => {
+  const res = await (source === "camera" ? launchCamera : launchImageLibrary)({ ...IMAGE_OPTIONS, ...options });
   if (res.didCancel) return { cancelled: true };
   if (res.errorCode) {
     if (res.errorCode === "permission") return { error: TEXT.docs.permission };

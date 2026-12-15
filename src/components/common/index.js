@@ -22,3 +22,4 @@ export { default as ImageViewer } from "./ImageViewer";
 export { default as DocRows } from "./DocRows";
 export { default as FormSheet } from "./FormSheet";
 export { default as JobCard } from "./JobCard";
+export { default as Avatar } from "./Avatar";

@@ -9,7 +9,7 @@ export const getFullProfile = async () => {
   if (!u?.user) return { error: FAIL };
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, role, state, status, created_at, company_id, companies(id, name, abn, state)")
+    .select("id, full_name, email, phone, role, state, status, created_at, company_id, avatar_path, companies(id, name, abn, state)")
     .eq("user_id", u.user.id)
     .maybeSingle();
   if (error || !data) return { error: error ? friendlyError(error) : FAIL };

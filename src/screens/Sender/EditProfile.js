@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
-import { AppButton, AppIcon, AppInput, AppText, DocRows, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
+import { ActivityIndicator, Alert, Pressable, View } from "react-native";
+import { AppButton, AppIcon, AppInput, AppText, Avatar, ConfirmDialog, DocRows, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
 import { AU_STATES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { getFullProfile, saveProfile } from "../../services/profile";
+import { changeAvatar, removeAvatar } from "../../services/avatar";
+import { widthPercentageToDP as wp } from "../../utils";
 import { ABN_MAX, cleanAbn, cleanPhone, isAbn, isAuMobile, PHONE_MAX } from "../Auth/validation";
-import { primaryColor, whiteColor, borderColor, errorColor } from "../../constants/Color";
+import { primaryColor, primarySoftColor, whiteColor, borderColor, errorColor } from "../../constants/Color";
 
 const T = TEXT.sender.edit;
 
@@ -18,6 +20,9 @@ const EditProfile = ({ navigation }) => {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [done, setDone] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [askRemove, setAskRemove] = useState(false);
   const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
 
   useEffect(() => {
@@ -27,6 +32,29 @@ const EditProfile = ({ navigation }) => {
       setForm({ name: r.profile.full_name || "", phone: r.profile.phone || "", state: r.profile.state || "", business: r.company?.name || "", abn: r.company?.abn || "" });
     });
   }, []);
+
+  const pickPhoto = () => {
+    const run = async (source) => {
+      setPhotoError("");
+      setPhotoBusy(true);
+      const res = await changeAvatar(profile, source);
+      setPhotoBusy(false);
+      if (res.error) setPhotoError(res.error);
+      else if (res.path) setProfile((p) => ({ ...p, avatar_path: res.path }));
+    };
+    Alert.alert(T.photoPick, T.photoPickSub, [
+      { text: TEXT.docs.camera, onPress: () => run("camera") },
+      { text: TEXT.docs.gallery, onPress: () => run("gallery") },
+      { text: TEXT.docs.cancel, style: "cancel" },
+    ]);
+  };
+  const dropPhoto = async () => {
+    setAskRemove(false);
+    setPhotoBusy(true);
+    const res = await removeAvatar(profile);
+    setPhotoBusy(false);
+    if (res.error) setPhotoError(res.error); else setProfile((p) => ({ ...p, avatar_path: null }));
+  };
 
   const hasCompany = !!profile?.company_id;
   const submit = async () => {
@@ -63,6 +91,25 @@ const EditProfile = ({ navigation }) => {
       {loadError ? <AppText variant="body" color={errorColor}>{loadError}</AppText> : null}
       {profile ? (
         <>
+          <View style={[BaseStyle.alignItemsCenter, { marginBottom: spacings.ExtraLarge }]}>
+            <Avatar path={profile.avatar_path} name={form.name} size={wp(28)} radius={wp(8)} variant="title" borderStyle={{ borderWidth: 1, borderColor }} />
+            <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginTop: spacings.large, minHeight: 36 }]}>
+              {photoBusy ? <ActivityIndicator color={primaryColor} /> : (
+                <>
+                  <Pressable onPress={pickPhoto} style={local.chip}>
+                    <AppText variant="label" color={primaryColor}>{profile.avatar_path ? T.photoChange : T.photoAdd}</AppText>
+                  </Pressable>
+                  {profile.avatar_path ? (
+                    <Pressable onPress={() => setAskRemove(true)} style={[local.chip, { marginLeft: spacings.normal, backgroundColor: whiteColor, borderWidth: 1, borderColor }]}>
+                      <AppText variant="label" color={errorColor}>{T.photoRemove}</AppText>
+                    </Pressable>
+                  ) : null}
+                </>
+              )}
+            </View>
+            <AppText variant="caption" muted style={{ marginTop: spacings.small }}>{T.photoNote}</AppText>
+            {photoError ? <AppText variant="caption" color={errorColor} style={{ marginTop: spacings.small }}>{photoError}</AppText> : null}
+          </View>
           <AppInput required label={T.name} icon="person-outline" value={form.name} onChangeText={set("name")} error={errors.name} />
           <AppInput required label={T.phone} icon="call-outline" value={form.phone} onChangeText={(v) => set("phone")(cleanPhone(v))} keyboardType="phone-pad" maxLength={PHONE_MAX} error={errors.phone} />
           <OptionSelect required label={T.state} value={form.state} options={AU_STATES} placeholder={TEXT.signup.statePlaceholder} sheetTitle={TEXT.signup.stateSheetTitle} onChange={set("state")} error={errors.state} />
@@ -83,11 +130,12 @@ const EditProfile = ({ navigation }) => {
           </View>
         </>
       ) : null}
+      <ConfirmDialog visible={askRemove} title={T.photoRemoveTitle} message={T.photoRemoveMsg} confirmText={T.photoRemove} cancelText={TEXT.docs.cancel} icon="trash-outline" danger onConfirm={dropPhoto} onCancel={() => setAskRemove(false)} />
       <SuccessModal visible={done} title={T.saved} message={T.savedMsg} buttonText={T.ok} onPress={() => { setDone(false); navigation.goBack(); }} />
     </ScreenWrapper>
   );
 };
 
-const local = { back: { width: 40, height: 40, borderRadius: 20, backgroundColor: whiteColor, borderWidth: 1, borderColor } };
+const local = { chip: { backgroundColor: primarySoftColor, borderRadius: spacings.large, paddingHorizontal: spacings.large, paddingVertical: spacings.normal }, back: { width: 40, height: 40, borderRadius: 20, backgroundColor: whiteColor, borderWidth: 1, borderColor } };
 
 export default EditProfile;

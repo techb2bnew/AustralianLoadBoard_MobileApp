@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppIcon, AppText, ConfirmDialog, HeaderBand } from "../../components/common";
+import { AppIcon, AppText, Avatar, ConfirmDialog, HeaderBand } from "../../components/common";
 import { BaseStyle } from "../../constants/Style";
 import { AU_STATES, ROLES, ROUTES, TEXT } from "../../constants/constant";
 import { spacings } from "../../constants/Fonts";
@@ -19,7 +19,6 @@ import { OVERLAP } from "../../components/common/HeaderBand";
 const T = TEXT.sender.profile;
 // "VIC" -> "Victoria"
 const stateName = (key) => AU_STATES.find((x) => x.key === key)?.label || key;
-const initials = (name = "") => name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
 const STATUS_TONE = { verified: [successSoftColor, successColor], pending: [warningSoftColor, warningColor] };
 
 const CARD = { backgroundColor: whiteColor, paddingHorizontal: spacings.large, borderRadius: spacings.large, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 };
@@ -90,9 +89,7 @@ const SenderProfile = ({ navigation }) => {
         <HeaderBand>
           <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
             <View>
-              <View style={[BaseStyle.alignJustifyCenter, { width: wp(22), height: wp(22), borderRadius: wp(6), backgroundColor: whiteColor, borderWidth: 3, borderColor: whiteOpacity2 }]}>
-                <AppText variant="title" color={primaryColor}>{p ? initials(p.full_name) : ""}</AppText>
-              </View>
+              <Avatar path={p?.avatar_path} name={p ? p.full_name : ""} size={wp(22)} radius={wp(6)} borderStyle={{ borderWidth: 3, borderColor: whiteOpacity2 }} />
               {p?.status === "verified" ? (
                 <View style={[BaseStyle.positionAbsolute, BaseStyle.alignJustifyCenter, { right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: successColor, borderWidth: 2, borderColor: whiteColor }]}>
                   <AppIcon name="checkmark" size={14} color={whiteColor} />

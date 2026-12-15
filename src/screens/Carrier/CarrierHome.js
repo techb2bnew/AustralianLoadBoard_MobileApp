@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import useLive from "../../hooks/useLive";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppButton, AppText, EmptyLoads, HeaderBand, JobCard } from "../../components/common";
+import { AppText, EmptyLoads, HeaderBand, JobCard } from "../../components/common";
 import { OVERLAP } from "../../components/common/HeaderBand";
 import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
@@ -49,12 +49,11 @@ const CarrierHome = ({ navigation, route }) => {
           <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.small }}>{T.homeSub}</AppText>
         </HeaderBand>
         <View style={{ paddingHorizontal: spacings.large + 1 }}>
-          <View style={[BaseStyle.flexDirectionRow, { marginHorizontal: -spacings.xsmall, marginTop: OVERLAP, marginBottom: spacings.ExtraLarge }]}>
+          <View style={[BaseStyle.flexDirectionRow, { marginHorizontal: -spacings.xsmall, marginTop: OVERLAP }]}>
             <Stat label={T.statActive} value={jobs ? active.length : "-"} />
             <Stat label={T.statDrivers} value={drivers ? drivers.length : "-"} />
             <Stat label={T.statBoard} value={board ? board.length : "-"} />
           </View>
-          <AppButton title={T.findCta} icon="search-outline" onPress={() => navigation.navigate("FindLoads")} />
 
           {offers && offers.length > 0 ? (
             <View style={{ marginTop: spacings.ExtraLarge2x }}>

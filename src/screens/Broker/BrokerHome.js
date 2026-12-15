@@ -57,7 +57,6 @@ const BrokerHome = ({ navigation, route }) => {
             <Stat label={T.statBooked} value={mine ? booked : "-"} />
           </View>
           <AppButton title={TEXT.sender.postCta} icon="add-circle-outline" onPress={() => navigation.navigate("PostLoadFull")} />
-          <AppButton title={T.findCta} icon="search-outline" variant="outline" onPress={() => navigation.navigate("FindLoads")} style={{ marginTop: spacings.normal }} />
 
           <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween, { marginTop: spacings.ExtraLarge, marginBottom: spacings.large }]}>
             <AppText variant="heading">{T.newOnBoard}</AppText>
