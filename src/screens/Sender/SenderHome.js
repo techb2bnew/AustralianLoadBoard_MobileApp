@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import useLive from "../../hooks/useLive";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { AppButton, AppText, EmptyLoads, HeaderBand, LoadCard } from "../../components/common";
@@ -7,6 +8,8 @@ import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { getMyLoads } from "../../services/loads";
 import { primaryColor, primarySoftColor, whiteColor, whiteOpacity7, errorColor, backgroundColor } from "../../constants/Color";
+
+import { OVERLAP } from "../../components/common/HeaderBand";
 
 const T = TEXT.sender;
 
@@ -28,6 +31,7 @@ const SenderHome = ({ navigation, route }) => {
     if (res.error) setError(res.error); else { setError(""); setLoads(res.loads); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+  useLive(["loads", "bookings"], load);
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
   const open = (loads || []).filter((l) => l.status === "open").length;
@@ -40,13 +44,13 @@ const SenderHome = ({ navigation, route }) => {
         contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={primaryColor} />}
       >
-        <HeaderBand extra={spacings.Large2x}>
+        <HeaderBand>
           <AppText variant="title" color={whiteColor}>{T.hello}{name ? `, ${name.split(" ")[0]}` : ""}</AppText>
           <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.small }}>{T.homeSub}</AppText>
         </HeaderBand>
 
         <View style={{ paddingHorizontal: spacings.large + 1 }}>
-          <View style={[BaseStyle.flexDirectionRow, { marginHorizontal: -spacings.xsmall, marginTop: -spacings.ExtraLarge2x, marginBottom: spacings.ExtraLarge }]}>
+          <View style={[BaseStyle.flexDirectionRow, { marginHorizontal: -spacings.xsmall, marginTop: OVERLAP, marginBottom: spacings.ExtraLarge }]}>
             <Stat label={T.statOpen} value={loads ? open : "-"} />
             <Stat label={T.statBooked} value={loads ? booked : "-"} />
             <Stat label={T.statTotal} value={loads ? loads.length : "-"} />

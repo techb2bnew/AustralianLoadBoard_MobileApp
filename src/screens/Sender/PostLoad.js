@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Switch, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
 import { AppButton, AppIcon, AppInput, AppText, HeaderBand, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
 import { AU_STATES, RATE_TYPES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
@@ -8,6 +8,8 @@ import { dateOptions, getCategories, postLoad } from "../../services/loads";
 import { widthPercentageToDP as wp } from "../../utils";
 import { primaryColor, borderColor, errorColor, whiteColor, whiteOpacity2, whiteOpacity7, mediumGrayColor } from "../../constants/Color";
 
+import { OVERLAP } from "../../components/common/HeaderBand";
+
 const T = TEXT.sender;
 const EMPTY = { category: "", fromSuburb: "", fromState: "", toSuburb: "", toState: "", pickup: "", delivery: "", truck: "", weight: "", pallets: "", litres: "", rate: "", rateType: "per load", negotiable: false, notes: "" };
 const digits = (v) => v.replace(/\D/g, "").slice(0, 7);
@@ -15,7 +17,8 @@ const money = (v) => v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").slice(
 
 const Section = ({ title }) => <AppText variant="heading" style={{ marginTop: spacings.large, marginBottom: spacings.large }}>{title}</AppText>;
 
-const PostLoad = () => {
+const PostLoad = ({ navigation, route }) => {
+  const pushed = route?.name === "PostLoadFull";
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [categories, setCategories] = useState([]);
@@ -84,22 +87,22 @@ const PostLoad = () => {
       edges={[]}
       key={formKey}
       header={(
-        <HeaderBand extra={spacings.ExtraLarge}>
+        <HeaderBand>
           <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
             <View style={BaseStyle.flex}>
               <AppText variant="title" color={whiteColor}>{T.postTitle}</AppText>
               <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.xsmall }}>{T.postSub}</AppText>
             </View>
-            <View style={[BaseStyle.alignJustifyCenter, { width: wp(14), height: wp(14), borderRadius: wp(4.5), backgroundColor: whiteOpacity2 }]}>
-              <AppIcon family="mci" name="truck-fast-outline" size={wp(8)} color={whiteColor} />
-            </View>
+            <Pressable disabled={!pushed} onPress={() => navigation.goBack()} style={[BaseStyle.alignJustifyCenter, { width: wp(14), height: wp(14), borderRadius: wp(4.5), backgroundColor: whiteOpacity2 }]}>
+              {pushed ? <AppIcon name="arrow-back" size={wp(7)} color={whiteColor} /> : <AppIcon family="mci" name="truck-fast-outline" size={wp(8)} color={whiteColor} />}
+            </Pressable>
           </View>
         </HeaderBand>
       )}
     >
       {loadError ? <AppText variant="caption" color={errorColor} style={{ marginTop: spacings.normal }}>{loadError}</AppText> : null}
 
-      <View style={{ backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, marginTop: -spacings.ExtraLarge2x, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+      <View style={{ backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, marginTop: OVERLAP, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
         <AppText variant="heading" style={{ marginBottom: spacings.large }}>{T.category}</AppText>
       <OptionSelect required label={T.category} value={form.category} options={catOptions} placeholder={T.categoryPlaceholder} sheetTitle={T.categorySheet} icon="pricetag-outline" onChange={set("category")} error={errors.category} />
       </View>

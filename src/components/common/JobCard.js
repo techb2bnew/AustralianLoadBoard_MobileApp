@@ -1,0 +1,40 @@
+import React from "react";
+import { Pressable, View } from "react-native";
+import AppText from "./AppText";
+import AppIcon from "./AppIcon";
+import { BaseStyle } from "../../constants/Style";
+import { spacings } from "../../constants/Fonts";
+import { money } from "../../services/loads";
+import { JOB_STEPS, TEXT } from "../../constants/constant";
+import { whiteColor, borderColor, primaryColor, primarySoftColor, successColor, successSoftColor, warningColor, warningSoftColor } from "../../constants/Color";
+
+// One job of a transport company: route, agreed price, current step and who drives
+const JobCard = ({ job, onPress, broker }) => {
+  const done = job.step >= 5;
+  const ok = broker ? !!job.child : !!job.driverName;
+  const label = broker ? (job.child ? `${TEXT.broker.withCarriers} · ${job.child.id}` : TEXT.broker.notPassed) : (job.driverName || TEXT.carrier.noDriver);
+  return (
+    <Pressable onPress={onPress} style={[BaseStyle.borderRadius10, BaseStyle.borderWidth1, { backgroundColor: whiteColor, borderColor, padding: spacings.large, marginBottom: spacings.normalx }]}>
+      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween]}>
+        <AppText variant="caption" muted>{job.id} · {job.load.id}</AppText>
+        <View style={{ backgroundColor: done ? successSoftColor : primarySoftColor, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.normalx, paddingVertical: spacings.xsmall }}>
+          <AppText variant="caption" color={done ? successColor : primaryColor}>{JOB_STEPS[job.step]}</AppText>
+        </View>
+      </View>
+      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginTop: spacings.normal }]}>
+        <AppText variant="subheading" style={BaseStyle.flex} numberOfLines={1}>{job.load.from_place}</AppText>
+        <AppIcon name="arrow-forward" size={18} color={primaryColor} style={{ marginHorizontal: spacings.normal }} />
+        <AppText variant="subheading" style={[BaseStyle.flex, { textAlign: "right" }]} numberOfLines={1}>{job.load.to_place}</AppText>
+      </View>
+      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween, { marginTop: spacings.normal }]}>
+        <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
+          <AppIcon name={broker ? "send-outline" : "person-outline"} size={16} color={ok ? primaryColor : warningColor} />
+          <AppText variant="caption" color={ok ? undefined : warningColor} muted={ok} style={{ marginLeft: spacings.xsmall }}>{label}</AppText>
+        </View>
+        <AppText variant="label" color={primaryColor}>{money(job.agreed_rate ?? job.load.rate)}</AppText>
+      </View>
+    </Pressable>
+  );
+};
+
+export default JobCard;

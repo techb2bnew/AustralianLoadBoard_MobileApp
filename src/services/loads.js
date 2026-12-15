@@ -33,11 +33,11 @@ export const getCategories = async () => {
   return { categories: data || [] };
 };
 
-const SELECT = "id, from_place, to_place, pickup_date, delivery_date, truck_type, weight_kg, litres, pallets, rate, rate_type, negotiable, notes, status, created_at, load_categories(name), bookings(id, step, agreed_rate, created_at, events, companies(name))";
+const SELECT = "id, from_place, to_place, pickup_date, delivery_date, truck_type, weight_kg, litres, pallets, rate, rate_type, negotiable, notes, status, created_at, load_categories(name), bookings(id, step, agreed_rate, created_at, events, driver_id, driver:profiles!driver_id(full_name), companies(name))";
 // bookings comes back as an object (one booking per load) or an array, depending on the API version
 const shape = (r) => {
   const b = Array.isArray(r.bookings) ? r.bookings[0] : r.bookings;
-  return { ...r, category: r.load_categories?.name || "", booking: b ? { ...b, carrier: b.companies?.name || "", events: b.events || [] } : null };
+  return { ...r, category: r.load_categories?.name || "", booking: b ? { ...b, carrier: b.companies?.name || "", driverName: b.driver?.full_name || "", events: b.events || [] } : null };
 };
 
 export const getMyLoads = async () => {
@@ -52,6 +52,19 @@ export const getLoad = async (id) => {
   const { data, error } = await supabase.from("loads").select(SELECT).eq("id", id).maybeSingle();
   if (error || !data) return { error: error ? friendlyError(error) : FAIL };
   return { load: shape(data) };
+};
+
+// Open loads posted by other people (the "board"). filters: { q, truck }
+export const getMarketLoads = async ({ q = "", truck = "" } = {}) => {
+  const { profile, error: pe } = await getMyProfile();
+  if (pe || !profile) return { error: pe || FAIL };
+  let query = supabase.from("loads").select(SELECT).eq("status", "open").neq("poster_id", profile.id).order("created_at", { ascending: false }).limit(100);
+  if (truck) query = query.eq("truck_type", truck);
+  const term = q.replace(/[^a-zA-Z0-9 ]/g, "").trim();
+  if (term) query = query.or(`from_place.ilike.%${term}%,to_place.ilike.%${term}%`);
+  const { data, error } = await query;
+  if (error) return { error: friendlyError(error) };
+  return { loads: (data || []).map(shape) };
 };
 
 // input: { categoryId, fromPlace, toPlace, pickupDate, deliveryDate, truckType, weightKg, pallets, litres, rate, rateType, negotiable, notes }

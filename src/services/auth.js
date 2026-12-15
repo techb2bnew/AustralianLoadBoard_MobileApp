@@ -40,7 +40,7 @@ export const signOut = () => supabase.auth.signOut();
 export const getMyProfile = async () => {
   const { data: u } = await supabase.auth.getUser();
   if (!u?.user) return { profile: null };
-  const { data, error } = await supabase.from("profiles").select("id, role, full_name, status, reject_reason").eq("user_id", u.user.id).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("id, role, full_name, status, reject_reason, company_id").eq("user_id", u.user.id).maybeSingle();
   if (error) return { error: friendlyError(error) };
   return { profile: data };
 };
@@ -48,7 +48,7 @@ export const getMyProfile = async () => {
 // Where should this person land? verified -> app, everyone else -> status screen.
 export const routeFor = (profile) =>
   profile?.status === "verified"
-    ? { name: profile.role === "sender" ? ROUTES.SENDER_TABS : ROUTES.HOME, params: { name: profile.full_name, role: profile.role } }
+    ? { name: profile.role === "sender" ? ROUTES.SENDER_TABS : profile.role === "broker" ? ROUTES.BROKER_TABS : profile.role === "carrier" ? ROUTES.CARRIER_TABS : ROUTES.HOME, params: { name: profile.full_name, role: profile.role } }
     : { name: ROUTES.PENDING, params: { status: profile?.status || "pending", reason: profile?.reject_reason || "", name: profile?.full_name || "" } };
 
 // Used by Splash and Login: session -> profile -> route. Staff-only logins (no app profile) are signed out.

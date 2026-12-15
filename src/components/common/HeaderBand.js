@@ -8,8 +8,11 @@ import { widthPercentageToDP as wp } from "../../utils";
 import { primaryColor, whiteOpacity1 } from "../../constants/Color";
 
 // Teal curved band at the top of a screen (same look as the login header). Children sit inside it.
-// `extra` adds room at the bottom so cards below can overlap the band.
-const HeaderBand = ({ children, extra = 0 }) => {
+// `extra` is the gap between the header text and the card that overlaps the band (one value everywhere).
+// OVERLAP: how far a card or bar pulled up with marginTop: OVERLAP sits over the curve (same on every screen)
+export const OVERLAP = -spacings.ExtraLarge;
+
+const HeaderBand = ({ children, extra = spacings.Large2x }) => {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   return (

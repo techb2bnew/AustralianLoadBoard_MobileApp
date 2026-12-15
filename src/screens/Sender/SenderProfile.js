@@ -14,6 +14,8 @@ import {
   primaryColor, primarySoftColor, whiteColor, whiteOpacity2, whiteOpacity7, borderColor, errorColor, errorSoftColor, successColor, successSoftColor, warningColor, warningSoftColor, backgroundColor,
 } from "../../constants/Color";
 
+import { OVERLAP } from "../../components/common/HeaderBand";
+
 const T = TEXT.sender.profile;
 // "VIC" -> "Victoria"
 const stateName = (key) => AU_STATES.find((x) => x.key === key)?.label || key;
@@ -85,7 +87,7 @@ const SenderProfile = ({ navigation }) => {
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}>
-        <HeaderBand extra={spacings.ExtraLarge3x}>
+        <HeaderBand>
           <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
             <View>
               <View style={[BaseStyle.alignJustifyCenter, { width: wp(22), height: wp(22), borderRadius: wp(6), backgroundColor: whiteColor, borderWidth: 3, borderColor: whiteOpacity2 }]}>
@@ -116,7 +118,7 @@ const SenderProfile = ({ navigation }) => {
           </View>
         </HeaderBand>
 
-        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: -spacings.ExtraLarge2x }}>
+        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: OVERLAP }}>
           <View style={[CARD, BaseStyle.flexDirectionRow, { paddingVertical: spacings.large }]}>
             <Stat value={loadStats ? loadStats.total : "-"} label={T.statLoads} />
             <View style={{ width: 1, backgroundColor: borderColor }} />

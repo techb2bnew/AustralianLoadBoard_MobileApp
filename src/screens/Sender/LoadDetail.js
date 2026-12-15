@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import useLive from "../../hooks/useLive";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { AppButton, AppIcon, AppText, ConfirmDialog, HeaderBand, StatusPill } from "../../components/common";
@@ -10,6 +11,14 @@ import { getLoad, money, prettyDate, removeLoad } from "../../services/loads";
 import {
   primaryColor, primarySoftColor, whiteColor, whiteOpacity2, whiteOpacity7, borderColor, errorColor, errorSoftColor, successColor, successSoftColor, lightGrayColor, mediumGrayColor, backgroundColor,
 } from "../../constants/Color";
+
+import { OVERLAP } from "../../components/common/HeaderBand";
+import CarrierActions from "../../components/offers/CarrierActions";
+import SenderOffers from "../../components/offers/SenderOffers";
+import DriverAssign from "../../components/offers/DriverAssign";
+import PassToCarriers from "../../components/offers/PassToCarriers";
+import JobStatus from "../../components/offers/JobStatus";
+import { supabase } from "../../supabase/client";
 
 const T = TEXT.sender.detail;
 const CARD = { backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 };
@@ -67,7 +76,7 @@ const Tracking = ({ booking }) => (
           </View>
           <View style={[BaseStyle.flex, { marginLeft: spacings.large }]}>
             <AppText variant="subheading" numberOfLines={1}>{booking.carrier || T.carrier}</AppText>
-            <AppText variant="caption" muted>{T.booking} {booking.id}{booking.agreed_rate != null ? ` · ${T.agreed} ${money(booking.agreed_rate)}` : ""}</AppText>
+            <AppText variant="caption" muted>{T.booking} {booking.id}{booking.agreed_rate != null ? ` · ${T.agreed} ${money(booking.agreed_rate)}` : ""}{booking.driverName ? ` · ${booking.driverName}` : ""}</AppText>
           </View>
         </View>
         <View style={{ marginTop: spacings.large }}>
@@ -101,18 +110,33 @@ const Tracking = ({ booking }) => (
 );
 
 const LoadDetail = ({ navigation, route }) => {
-  const { id } = route.params;
+  const { id, market, canBook, job, broker } = route.params;
   const [load, setLoad] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
   const [removeError, setRemoveError] = useState("");
 
+  const [child, setChild] = useState(null);
+
   const fetchLoad = useCallback(async () => {
     const res = await getLoad(id);
-    if (res.error) setError(T.loadFailed); else { setError(""); setLoad(res.load); }
-  }, [id]);
+    if (res.error) { setLoad(null); setError(T.loadFailed); return; }
+    setError(""); setLoad(res.load);
+    if (broker) {
+      const { data } = await supabase.from("loads").select("id, status, rate").eq("parent_load_id", id).maybeSingle();
+      if (data && data.status === "booked") {
+        // who took the carrier load, at what rate, and how far along it is (only the broker can read these)
+        const [{ data: bk }, { data: ev }] = await Promise.all([
+          supabase.from("bookings").select("step, agreed_rate").eq("load_id", data.id).maybeSingle(),
+          supabase.from("load_events").select("data").eq("load_id", data.id).eq("kind", "booked").limit(1).maybeSingle(),
+        ]);
+        setChild({ ...data, step: bk?.step, agreed_rate: bk?.agreed_rate, company: ev?.data?.company });
+      } else setChild(data || null);
+    }
+  }, [id, broker]);
   useFocusEffect(useCallback(() => { fetchLoad(); }, [fetchLoad]));
+  useLive(["loads", "bookings", "offers"], fetchLoad);
 
   const remove = async () => {
     setBusy(true);
@@ -129,7 +153,7 @@ const LoadDetail = ({ navigation, route }) => {
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}>
-        <HeaderBand extra={spacings.ExtraLarge2x}>
+        <HeaderBand>
           <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
             <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={[BaseStyle.alignJustifyCenter, { width: wp(10), height: wp(10), borderRadius: wp(5), backgroundColor: whiteOpacity2 }]}>
               <AppIcon name="arrow-back" size={22} color={whiteColor} />
@@ -145,7 +169,7 @@ const LoadDetail = ({ navigation, route }) => {
           ) : null}
         </HeaderBand>
 
-        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: -spacings.ExtraLarge2x }}>
+        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: OVERLAP }}>
           {!load && !error ? <ActivityIndicator color={primaryColor} style={{ marginTop: spacings.ExtraLarge2x }} /> : null}
           {error ? (
             <View style={[CARD, BaseStyle.alignItemsCenter]}>
@@ -166,16 +190,27 @@ const LoadDetail = ({ navigation, route }) => {
                 <Info icon="time-outline" label={T.posted} value={prettyDate(load.created_at?.slice(0, 10))} last />
               </View>
 
-              <Tracking booking={load.booking} />
+              {market && canBook && load.status === "open" ? <CarrierActions broker={broker} load={load} onBooked={() => navigation.goBack()} /> : null}
+              {!market && !job && load.status === "open" ? <SenderOffers loadId={load.id} onChanged={fetchLoad} /> : null}
+              {job && load.booking && !broker ? <DriverAssign booking={load.booking} onChanged={fetchLoad} /> : null}
+              {job && load.booking && !broker ? <JobStatus booking={load.booking} onChanged={fetchLoad} /> : null}
+              {job && load.booking && broker ? <PassToCarriers booking={load.booking} child={child} onChanged={fetchLoad} onOpenChild={(cid) => navigation.push(ROUTES.LOAD_DETAIL, { id: cid })} /> : null}
+              {market ? null : <Tracking booking={load.booking} />}
 
-              {load.booking ? (
-                <Pressable onPress={() => navigation.navigate(ROUTES.REPORT, { loadId: load.id })} style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(14), borderRadius: wp(7), borderWidth: 1.5, borderColor: errorColor, marginTop: spacings.ExtraLarge }]}>
-                  <AppIcon name="flag-outline" size={wp(5.5)} color={errorColor} style={{ marginRight: spacings.normal }} />
-                  <AppText variant="subheading" color={errorColor}>{T.report}</AppText>
+              <View style={[BaseStyle.flexDirectionRow, { marginTop: spacings.ExtraLarge }]}>
+                <Pressable onPress={() => navigation.navigate(ROUTES.LOAD_HISTORY, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: primaryColor, backgroundColor: whiteColor }]}>
+                  <AppIcon name="time-outline" size={wp(5)} color={primaryColor} style={{ marginRight: spacings.small }} />
+                  <AppText variant="subheading" color={primaryColor}>{TEXT.history.button}</AppText>
                 </Pressable>
-              ) : null}
+                {!market && load.booking ? (
+                  <Pressable onPress={() => navigation.navigate(ROUTES.REPORT, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: errorColor, backgroundColor: whiteColor, marginLeft: spacings.normal }]}>
+                    <AppIcon name="flag-outline" size={wp(5)} color={errorColor} style={{ marginRight: spacings.small }} />
+                    <AppText variant="subheading" color={errorColor}>{T.report}</AppText>
+                  </Pressable>
+                ) : null}
+              </View>
               {removeError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginTop: spacings.large }]}>{removeError}</AppText> : null}
-              {load.status === "open" ? (
+              {!market && load.status === "open" ? (
                 <Pressable onPress={() => setAskRemove(true)} disabled={busy} style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(14), borderRadius: wp(7), backgroundColor: errorSoftColor, marginTop: spacings.ExtraLarge2x }]}>
                   <AppIcon name="trash-outline" size={wp(5.5)} color={errorColor} style={{ marginRight: spacings.normal }} />
                   <AppText variant="subheading" color={errorColor}>{T.remove}</AppText>
