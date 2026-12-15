@@ -16,7 +16,7 @@ const HeaderBand = ({ children, extra = 0 }) => {
     <View
       style={[
         BaseStyle.overflowHidden,
-        { backgroundColor: primaryColor, paddingTop: insets.top + spacings.large, paddingBottom: spacings.ExtraLarge + extra, paddingHorizontal: spacings.ExtraLarge, borderBottomLeftRadius: spacings.ExtraLarge2x, borderBottomRightRadius: spacings.ExtraLarge2x },
+        { backgroundColor: primaryColor, paddingTop: insets.top + spacings.large, paddingBottom: spacings.ExtraLarge + extra, paddingHorizontal: spacings.large + 1, borderBottomLeftRadius: spacings.ExtraLarge2x, borderBottomRightRadius: spacings.ExtraLarge2x },
       ]}
     >
       {focused ? <StatusBar barStyle="light-content" backgroundColor={primaryColor} /> : null}

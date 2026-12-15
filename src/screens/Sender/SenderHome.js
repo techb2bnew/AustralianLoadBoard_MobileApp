@@ -40,12 +40,12 @@ const SenderHome = ({ navigation, route }) => {
         contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={primaryColor} />}
       >
-        <HeaderBand extra={spacings.ExtraLarge2x}>
+        <HeaderBand extra={spacings.Large2x}>
           <AppText variant="title" color={whiteColor}>{T.hello}{name ? `, ${name.split(" ")[0]}` : ""}</AppText>
           <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.small }}>{T.homeSub}</AppText>
         </HeaderBand>
 
-        <View style={{ paddingHorizontal: spacings.ExtraLarge }}>
+        <View style={{ paddingHorizontal: spacings.large + 1 }}>
           <View style={[BaseStyle.flexDirectionRow, { marginHorizontal: -spacings.xsmall, marginTop: -spacings.ExtraLarge2x, marginBottom: spacings.ExtraLarge }]}>
             <Stat label={T.statOpen} value={loads ? open : "-"} />
             <Stat label={T.statBooked} value={loads ? booked : "-"} />

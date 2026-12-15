@@ -18,14 +18,16 @@ export const getDocsState = async () => {
 
   const [{ data: setting, error: e1 }, { data: docs, error: e2 }] = await Promise.all([
     supabase.from("settings").select("value").eq("key", "required_documents").maybeSingle(),
-    supabase.from("documents").select("kind, status, created_at").eq("profile_id", profile.id).order("created_at", { ascending: false }),
+    supabase.from("documents").select("kind, status, storage_path, created_at").eq("profile_id", profile.id).order("created_at", { ascending: false }),
   ]);
   if (e1 || e2) return { error: TEXT.errors.generic };
 
   const required = (setting?.value && setting.value[profile.role]) || [];
   const items = required.map((kind) => {
-    const state = stateOf((docs || []).filter((d) => d.kind === kind));
-    return { kind, label: DOC_LABELS[kind] || kind, state, canUpload: state === "missing" || state === "rejected" };
+    const rows = (docs || []).filter((d) => d.kind === kind);
+    const state = stateOf(rows);
+    // path / uploadedAt: the newest upload of this type (rows are newest first)
+    return { kind, label: DOC_LABELS[kind] || kind, state, canUpload: state === "missing" || state === "rejected", path: rows[0]?.storage_path || "", uploadedAt: rows[0]?.created_at || "" };
   });
   const done = items.filter((i) => i.state !== "missing" && i.state !== "rejected").length;
   return { profile, items, done, total: items.length, allDone: done === items.length };
@@ -61,4 +63,11 @@ export const uploadDocument = async (profileId, kind, asset) => {
     return { error: `${TEXT.docs.failed} (${dbErr.message})` };
   }
   return {};
+};
+
+// Short-lived link to look at an uploaded file (the bucket is private)
+export const getDocumentUrl = async (path) => {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) return { error: TEXT.docs.viewFailed };
+  return { url: data.signedUrl };
 };

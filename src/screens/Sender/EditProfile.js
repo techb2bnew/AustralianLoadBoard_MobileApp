@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
-import { AppButton, AppIcon, AppInput, AppText, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
+import { AppButton, AppIcon, AppInput, AppText, DocRows, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
 import { AU_STATES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
@@ -74,7 +74,13 @@ const EditProfile = ({ navigation }) => {
             </>
           ) : null}
           {saveError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginBottom: spacings.normal }]}>{saveError}</AppText> : null}
-          <AppButton title={T.save} loading={busy} onPress={submit} />
+          <AppText variant="heading" style={{ marginTop: spacings.ExtraLarge2x }}>{T.documents}</AppText>
+          <AppText variant="caption" muted style={{ marginTop: spacings.xsmall, marginBottom: spacings.large }}>{T.documentsNote}</AppText>
+          <DocRows allowUpdate />
+
+          <View style={{ marginTop: spacings.ExtraLarge, marginBottom: spacings.ExtraLarge }}>
+            <AppButton title={T.save} icon="checkmark-circle-outline" loading={busy} onPress={submit} />
+          </View>
         </>
       ) : null}
       <SuccessModal visible={done} title={T.saved} message={T.savedMsg} buttonText={T.ok} onPress={() => { setDone(false); navigation.goBack(); }} />

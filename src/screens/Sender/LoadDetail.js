@@ -1,21 +1,53 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppButton, AppIcon, AppText, ConfirmDialog, ScreenWrapper, StatusPill } from "../../components/common";
-import { JOB_STEPS, TEXT, TRUCK_TYPES } from "../../constants/constant";
+import { AppButton, AppIcon, AppText, ConfirmDialog, HeaderBand, StatusPill } from "../../components/common";
+import { JOB_STEPS, ROUTES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
+import { widthPercentageToDP as wp } from "../../utils";
 import { getLoad, money, prettyDate, removeLoad } from "../../services/loads";
-import { primaryColor, primarySoftColor, whiteColor, borderColor, errorColor, errorSoftColor, successColor, lightGrayColor, mediumGrayColor } from "../../constants/Color";
+import {
+  primaryColor, primarySoftColor, whiteColor, whiteOpacity2, whiteOpacity7, borderColor, errorColor, errorSoftColor, successColor, successSoftColor, lightGrayColor, mediumGrayColor, backgroundColor,
+} from "../../constants/Color";
 
 const T = TEXT.sender.detail;
+const CARD = { backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, shadowColor: "#0F172A", shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 };
 
-const Row = ({ label, value }) => (value ? (
-  <View style={[BaseStyle.flexDirectionRow, { paddingVertical: spacings.normalx, borderBottomWidth: 1, borderColor }]}>
-    <AppText variant="label" muted style={{ width: "34%" }}>{label}</AppText>
-    <AppText variant="body" style={BaseStyle.flex}>{value}</AppText>
+// One fact in the details card: icon tile, label, value
+const Info = ({ icon, label, value, last }) => (value ? (
+  <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { paddingVertical: spacings.large, borderBottomWidth: last ? 0 : 1, borderColor }]}>
+    <View style={[BaseStyle.alignJustifyCenter, { width: wp(10), height: wp(10), borderRadius: wp(3), backgroundColor: primarySoftColor }]}>
+      <AppIcon name={icon} size={wp(5)} color={primaryColor} />
+    </View>
+    <View style={[BaseStyle.flex, { marginLeft: spacings.large }]}>
+      <AppText variant="caption" muted>{label}</AppText>
+      <AppText variant="subheading" style={{ marginTop: spacings.xxsmall }}>{value}</AppText>
+    </View>
   </View>
 ) : null);
+
+// Pickup and delivery joined by a dotted line
+const RouteCard = ({ load }) => (
+  <View style={CARD}>
+    <View style={BaseStyle.flexDirectionRow}>
+      <View style={BaseStyle.alignItemsCenter}>
+        <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 4, borderColor: primaryColor, backgroundColor: whiteColor }} />
+        <View style={{ width: 2, flex: 1, backgroundColor: primarySoftColor, marginVertical: 4 }} />
+        <AppIcon name="location" size={20} color={errorColor} />
+      </View>
+      <View style={[BaseStyle.flex, { marginLeft: spacings.large }]}>
+        <AppText variant="caption" muted>{T.pickup}</AppText>
+        <AppText variant="subheading">{load.from_place}</AppText>
+        <AppText variant="caption" color={primaryColor} style={{ marginTop: spacings.xxsmall }}>{prettyDate(load.pickup_date)}</AppText>
+        <View style={{ height: spacings.ExtraLarge }} />
+        <AppText variant="caption" muted>{T.delivery}</AppText>
+        <AppText variant="subheading">{load.to_place}</AppText>
+        <AppText variant="caption" color={primaryColor} style={{ marginTop: spacings.xxsmall }}>{load.delivery_date ? prettyDate(load.delivery_date) : T.noDelivery}</AppText>
+      </View>
+    </View>
+  </View>
+);
 
 const stamp = (iso) => {
   if (!iso) return "";
@@ -25,13 +57,19 @@ const stamp = (iso) => {
 
 // Vertical timeline of the job: Booked -> ... -> ePOD submitted
 const Tracking = ({ booking }) => (
-  <View style={{ marginTop: spacings.ExtraLarge2x }}>
+  <View style={{ marginTop: spacings.ExtraLarge }}>
     <AppText variant="heading" style={{ marginBottom: spacings.large }}>{T.tracking}</AppText>
     {booking ? (
-      <View style={[BaseStyle.borderRadius10, { backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, borderWidth: 1, borderColor }]}>
-        <Row label={T.carrier} value={booking.carrier} />
-        <Row label={T.booking} value={booking.id} />
-        <Row label={T.agreed} value={booking.agreed_rate != null ? money(booking.agreed_rate) : ""} />
+      <View style={CARD}>
+        <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { paddingBottom: spacings.large, borderBottomWidth: 1, borderColor }]}>
+          <View style={[BaseStyle.alignJustifyCenter, { width: wp(11), height: wp(11), borderRadius: wp(3), backgroundColor: primarySoftColor }]}>
+            <AppIcon family="mci" name="truck-outline" size={wp(5.6)} color={primaryColor} />
+          </View>
+          <View style={[BaseStyle.flex, { marginLeft: spacings.large }]}>
+            <AppText variant="subheading" numberOfLines={1}>{booking.carrier || T.carrier}</AppText>
+            <AppText variant="caption" muted>{T.booking} {booking.id}{booking.agreed_rate != null ? ` · ${T.agreed} ${money(booking.agreed_rate)}` : ""}</AppText>
+          </View>
+        </View>
         <View style={{ marginTop: spacings.large }}>
           {JOB_STEPS.map((label, i) => {
             const done = i <= booking.step;
@@ -80,67 +118,75 @@ const LoadDetail = ({ navigation, route }) => {
     setBusy(true);
     const res = await removeLoad(id);
     setBusy(false);
-    if (res.error) { setRemoveError(res.error); setAskRemove(false); return; }
     setAskRemove(false);
+    if (res.error) { setRemoveError(res.error); return; }
     navigation.goBack();
   };
 
   const size = load ? [load.weight_kg && `${load.weight_kg.toLocaleString("en-AU")} kg`, load.pallets && `${load.pallets} pallets`, load.litres && `${load.litres.toLocaleString("en-AU")} L`].filter(Boolean).join(" · ") : "";
-  const truck = load?.truck_type ? TRUCK_TYPES.find((t) => t.key === load.truck_type)?.label || load.truck_type : "";
+  const truck = load?.truck_type ? TRUCK_TYPES.find((t) => t.key === load.truck_type)?.label || load.truck_type : T.anyTruck;
 
   return (
-    <ScreenWrapper scroll>
-      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginBottom: spacings.large }]}>
-        <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={[BaseStyle.alignJustifyCenter, { width: 40, height: 40, borderRadius: 20, backgroundColor: whiteColor, borderWidth: 1, borderColor }]}>
-          <AppIcon name="arrow-back" size={22} color={primaryColor} />
-        </Pressable>
-        <AppText variant="heading" style={{ marginLeft: spacings.large }}>{T.title}</AppText>
-      </View>
+    <View style={[BaseStyle.flex, { backgroundColor }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}>
+        <HeaderBand extra={spacings.ExtraLarge2x}>
+          <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
+            <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={[BaseStyle.alignJustifyCenter, { width: wp(10), height: wp(10), borderRadius: wp(5), backgroundColor: whiteOpacity2 }]}>
+              <AppIcon name="arrow-back" size={22} color={whiteColor} />
+            </Pressable>
+            <AppText variant="heading" color={whiteColor} style={[BaseStyle.flex, { marginLeft: spacings.large }]}>{T.title}</AppText>
+            {load ? <StatusPill status={load.status} /> : null}
+          </View>
+          {load ? (
+            <View style={{ marginTop: spacings.large }}>
+              <AppText variant="caption" color={whiteOpacity7}>{load.id}{load.category ? ` · ${load.category}` : ""}</AppText>
+              <AppText variant="title" color={whiteColor} style={{ marginTop: spacings.xsmall }}>{money(load.rate)} <AppText variant="body" color={whiteOpacity7}>{load.rate_type}{load.negotiable ? ` · ${T.negotiableTag}` : ""}</AppText></AppText>
+            </View>
+          ) : null}
+        </HeaderBand>
 
-      {!load && !error ? <ActivityIndicator color={primaryColor} style={{ marginTop: spacings.ExtraLarge2x }} /> : null}
-      {error ? (
-        <View style={BaseStyle.alignItemsCenter}>
-          <AppText variant="body" color={errorColor} style={[BaseStyle.textAlign, { marginBottom: spacings.large }]}>{error}</AppText>
-          <AppButton title={T.retry} variant="outline" onPress={fetchLoad} />
+        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: -spacings.ExtraLarge2x }}>
+          {!load && !error ? <ActivityIndicator color={primaryColor} style={{ marginTop: spacings.ExtraLarge2x }} /> : null}
+          {error ? (
+            <View style={[CARD, BaseStyle.alignItemsCenter]}>
+              <AppText variant="body" color={errorColor} style={[BaseStyle.textAlign, { marginBottom: spacings.large }]}>{error}</AppText>
+              <AppButton title={T.retry} variant="outline" onPress={fetchLoad} />
+            </View>
+          ) : null}
+
+          {load ? (
+            <>
+              <RouteCard load={load} />
+
+              <View style={[CARD, { marginTop: spacings.ExtraLarge, paddingVertical: 0 }]}>
+                <Info icon="pricetag-outline" label={T.category} value={load.category} />
+                <Info icon="bus-outline" label={T.truck} value={truck} />
+                <Info icon="cube-outline" label={T.size} value={size} />
+                <Info icon="document-text-outline" label={T.notes} value={load.notes} />
+                <Info icon="time-outline" label={T.posted} value={prettyDate(load.created_at?.slice(0, 10))} last />
+              </View>
+
+              <Tracking booking={load.booking} />
+
+              {load.booking ? (
+                <Pressable onPress={() => navigation.navigate(ROUTES.REPORT, { loadId: load.id })} style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(14), borderRadius: wp(7), borderWidth: 1.5, borderColor: errorColor, marginTop: spacings.ExtraLarge }]}>
+                  <AppIcon name="flag-outline" size={wp(5.5)} color={errorColor} style={{ marginRight: spacings.normal }} />
+                  <AppText variant="subheading" color={errorColor}>{T.report}</AppText>
+                </Pressable>
+              ) : null}
+              {removeError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginTop: spacings.large }]}>{removeError}</AppText> : null}
+              {load.status === "open" ? (
+                <Pressable onPress={() => setAskRemove(true)} disabled={busy} style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(14), borderRadius: wp(7), backgroundColor: errorSoftColor, marginTop: spacings.ExtraLarge2x }]}>
+                  <AppIcon name="trash-outline" size={wp(5.5)} color={errorColor} style={{ marginRight: spacings.normal }} />
+                  <AppText variant="subheading" color={errorColor}>{T.remove}</AppText>
+                </Pressable>
+              ) : null}
+            </>
+          ) : null}
         </View>
-      ) : null}
-
-      {load ? (
-        <>
-          <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween]}>
-            <AppText variant="caption" muted>{load.id}</AppText>
-            <StatusPill status={load.status} />
-          </View>
-          <AppText variant="title" style={{ marginTop: spacings.normal }}>{load.from_place}</AppText>
-          <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginVertical: spacings.small }]}>
-            <AppIcon name="arrow-down" size={20} color={primaryColor} />
-            <AppText variant="label" muted style={{ marginLeft: spacings.small }}>{T.route}</AppText>
-          </View>
-          <AppText variant="title" style={{ marginBottom: spacings.ExtraLarge }}>{load.to_place}</AppText>
-
-          <Row label={T.category} value={load.category} />
-          <Row label={T.pickup} value={prettyDate(load.pickup_date)} />
-          <Row label={T.delivery} value={prettyDate(load.delivery_date)} />
-          <Row label={T.truck} value={truck} />
-          <Row label={T.size} value={size} />
-          <Row label={T.rate} value={`${money(load.rate)} ${load.rate_type}`} />
-          <Row label={T.negotiable} value={load.negotiable ? T.yes : T.no} />
-          <Row label={T.notes} value={load.notes} />
-          <Row label={T.posted} value={prettyDate(load.created_at?.slice(0, 10))} />
-
-          <Tracking booking={load.booking} />
-          {removeError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginTop: spacings.large }]}>{removeError}</AppText> : null}
-          <View style={[BaseStyle.flex, BaseStyle.justifyContentEnd, { paddingTop: spacings.ExtraLarge2x }]}>
-            {load.status === "open" ? (
-              <Pressable onPress={() => setAskRemove(true)} disabled={busy} style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, BaseStyle.borderRadius10, { height: 44, backgroundColor: errorSoftColor, opacity: busy ? 0.6 : 1 }]}>
-                {busy ? <ActivityIndicator color={errorColor} /> : <AppText variant="subheading" color={errorColor}>{T.remove}</AppText>}
-              </Pressable>
-            ) : <AppText variant="caption" muted style={BaseStyle.textAlign}>{T.cantRemove}</AppText>}
-          </View>
-        </>
-      ) : null}
+      </ScrollView>
       <ConfirmDialog visible={askRemove} danger title={T.removeTitle} message={T.removeMsg} confirmText={T.removeYes} cancelText={T.cancel} loading={busy} onConfirm={remove} onCancel={() => setAskRemove(false)} />
-    </ScreenWrapper>
+    </View>
   );
 };
 

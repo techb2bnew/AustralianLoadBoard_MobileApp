@@ -9,9 +9,9 @@ import { widthPercentageToDP as wp } from "../../utils";
 import { getFullProfile, deleteMyAccount } from "../../services/profile";
 import { getDocsState } from "../../services/documents";
 import { signOut } from "../../services/auth";
-import { formatAbn } from "../../services/loads";
+import { formatAbn, getMyLoads } from "../../services/loads";
 import {
-  primaryColor, primarySoftColor, whiteColor, whiteOpacity2, borderColor, errorColor, errorSoftColor, successColor, successSoftColor, warningColor, warningSoftColor, backgroundColor,
+  primaryColor, primarySoftColor, whiteColor, whiteOpacity2, whiteOpacity7, borderColor, errorColor, errorSoftColor, successColor, successSoftColor, warningColor, warningSoftColor, backgroundColor,
 } from "../../constants/Color";
 
 const T = TEXT.sender.profile;
@@ -40,12 +40,23 @@ const Row = ({ icon, label, value, last, onPress, tone = primaryColor, soft = pr
   </Pressable>
 );
 
+const Stat = ({ value, label }) => (
+  <View style={[BaseStyle.flex, BaseStyle.alignItemsCenter]}>
+    <AppText variant="heading" color={primaryColor}>{value}</AppText>
+    <AppText variant="caption" muted style={{ marginTop: spacings.xxsmall }}>{label}</AppText>
+  </View>
+);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const prettyMonth = (iso) => { const d = new Date(iso); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+
 const Heading = ({ children }) => <AppText variant="subheading" style={{ marginTop: spacings.ExtraLarge, marginBottom: spacings.normal }}>{children}</AppText>;
 
 const SenderProfile = ({ navigation }) => {
   const [p, setP] = useState(null);
   const [company, setCompany] = useState(null);
   const [docs, setDocs] = useState(null);
+  const [loadStats, setLoadStats] = useState(null);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +64,7 @@ const SenderProfile = ({ navigation }) => {
 
   useFocusEffect(useCallback(() => {
     getFullProfile().then((r) => { if (r.error) setError(r.error); else { setError(""); setP(r.profile); setCompany(r.company); } });
+    getMyLoads().then((r) => { if (!r.error) setLoadStats({ total: r.loads.length, booked: r.loads.filter((l) => l.status === "booked").length }); });
     getDocsState().then((r) => { if (!r.error) setDocs({ verified: r.items.filter((i) => i.state === "verified").length, total: r.total }); });
   }, []));
 
@@ -73,28 +85,48 @@ const SenderProfile = ({ navigation }) => {
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}>
-        <HeaderBand extra={spacings.ExtraLarge}>
-          <View style={BaseStyle.alignItemsCenter}>
-            <View style={[BaseStyle.alignJustifyCenter, { width: wp(24), height: wp(24), borderRadius: wp(12), backgroundColor: whiteColor, borderWidth: 4, borderColor: whiteOpacity2 }]}>
-              <AppText variant="title" color={primaryColor}>{p ? initials(p.full_name) : ""}</AppText>
+        <HeaderBand extra={spacings.ExtraLarge3x}>
+          <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
+            <View>
+              <View style={[BaseStyle.alignJustifyCenter, { width: wp(22), height: wp(22), borderRadius: wp(6), backgroundColor: whiteColor, borderWidth: 3, borderColor: whiteOpacity2 }]}>
+                <AppText variant="title" color={primaryColor}>{p ? initials(p.full_name) : ""}</AppText>
+              </View>
+              {p?.status === "verified" ? (
+                <View style={[BaseStyle.positionAbsolute, BaseStyle.alignJustifyCenter, { right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: successColor, borderWidth: 2, borderColor: whiteColor }]}>
+                  <AppIcon name="checkmark" size={14} color={whiteColor} />
+                </View>
+              ) : null}
             </View>
-            <AppText variant="title" color={whiteColor} style={{ marginTop: spacings.large }} numberOfLines={1}>{p?.full_name || " "}</AppText>
-            <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginTop: spacings.normal }]}>
-              {roleLabel ? (
-                <View style={{ backgroundColor: whiteOpacity2, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.large, paddingVertical: spacings.xsmall, marginRight: spacings.normal }}>
-                  <AppText variant="caption" color={whiteColor}>{roleLabel}</AppText>
-                </View>
-              ) : null}
-              {p?.status ? (
-                <View style={{ backgroundColor: stBg, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.large, paddingVertical: spacings.xsmall }}>
-                  <AppText variant="caption" color={stFg}>{p.status[0].toUpperCase() + p.status.slice(1)}</AppText>
-                </View>
-              ) : null}
+            <View style={[BaseStyle.flex, { marginLeft: spacings.ExtraLarge }]}>
+              <AppText variant="title" color={whiteColor} numberOfLines={1}>{p?.full_name || " "}</AppText>
+              <View style={[BaseStyle.flexDirectionRow, BaseStyle.flexWrap, { marginTop: spacings.small }]}>
+                {roleLabel ? (
+                  <View style={{ backgroundColor: whiteOpacity2, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.large, paddingVertical: spacings.xsmall, marginRight: spacings.normal }}>
+                    <AppText variant="caption" color={whiteColor}>{roleLabel}</AppText>
+                  </View>
+                ) : null}
+                {p?.status ? (
+                  <View style={{ backgroundColor: stBg, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.large, paddingVertical: spacings.xsmall }}>
+                    <AppText variant="caption" color={stFg}>{p.status[0].toUpperCase() + p.status.slice(1)}</AppText>
+                  </View>
+                ) : null}
+              </View>
+              {p?.created_at ? <AppText variant="caption" color={whiteOpacity7} style={{ marginTop: spacings.normal }}>{T.memberSince(prettyMonth(p.created_at))}</AppText> : null}
             </View>
           </View>
         </HeaderBand>
 
-        <View style={{ paddingHorizontal: spacings.ExtraLarge, marginTop: -spacings.ExtraLarge }}>
+        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: -spacings.ExtraLarge2x }}>
+          <View style={[CARD, BaseStyle.flexDirectionRow, { paddingVertical: spacings.large }]}>
+            <Stat value={loadStats ? loadStats.total : "-"} label={T.statLoads} />
+            <View style={{ width: 1, backgroundColor: borderColor }} />
+            <Stat value={loadStats ? loadStats.booked : "-"} label={T.statBooked} />
+            <View style={{ width: 1, backgroundColor: borderColor }} />
+            <Stat value={docs ? `${docs.verified}/${docs.total}` : "-"} label={T.statDocs} />
+          </View>
+        </View>
+
+        <View style={{ paddingHorizontal: spacings.large + 1, marginTop: spacings.ExtraLarge }}>
           <View style={CARD}>
             {!p && !error ? <ActivityIndicator color={primaryColor} style={{ marginVertical: spacings.ExtraLarge }} /> : null}
             {error ? <AppText variant="body" color={errorColor} style={{ paddingVertical: spacings.large }}>{error}</AppText> : null}

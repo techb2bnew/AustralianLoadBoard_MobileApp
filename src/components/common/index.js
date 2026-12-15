@@ -18,3 +18,5 @@ export { default as HeaderBand } from "./HeaderBand";
 export { default as TabBar } from "./TabBar";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as EmptyLoads } from "./EmptyLoads";
+export { default as ImageViewer } from "./ImageViewer";
+export { default as DocRows } from "./DocRows";

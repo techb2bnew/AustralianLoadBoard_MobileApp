@@ -1,12 +1,13 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppText, EmptyLoads, HeaderBand, LoadCard } from "../../components/common";
+import { AppIcon, AppText, EmptyLoads, HeaderBand, LoadCard } from "../../components/common";
 import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { getMyLoads } from "../../services/loads";
-import { primaryColor, whiteColor, whiteOpacity2, errorColor, backgroundColor } from "../../constants/Color";
+import { widthPercentageToDP as wp } from "../../utils";
+import { primaryColor, whiteColor, whiteOpacity2, whiteOpacity7, mediumGrayColor, errorColor, backgroundColor } from "../../constants/Color";
 
 const T = TEXT.sender;
 const KEYS = ["all", "open", "booked", "closed"];
@@ -30,21 +31,32 @@ const MyLoads = ({ navigation }) => {
 
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
-      <HeaderBand>
-        <AppText variant="title" color={whiteColor}>{T.loadsTitle}</AppText>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacings.large, flexGrow: 0 }}>
+      <HeaderBand extra={spacings.ExtraLarge}>
+        <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
+          <View style={BaseStyle.flex}>
+            <AppText variant="title" color={whiteColor}>{T.loadsTitle}</AppText>
+            <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.xsmall }}>{loads ? T.loadsSub(loads.length) : " "}</AppText>
+          </View>
+          <Pressable onPress={() => navigation.navigate("PostLoad")} hitSlop={8} style={[BaseStyle.alignJustifyCenter, { width: wp(12), height: wp(12), borderRadius: wp(6), backgroundColor: whiteOpacity2 }]}>
+            <AppIcon name="add" size={wp(6.5)} color={whiteColor} />
+          </Pressable>
+        </View>
+      </HeaderBand>
+      <View style={{ paddingHorizontal: spacings.large + 1, marginTop: -spacings.ExtraLarge }}>
+        <View style={[BaseStyle.flexDirectionRow, { backgroundColor: whiteColor, borderRadius: spacings.ExtraLarge, padding: spacings.xsmall, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }]}>
           {KEYS.map((k) => {
             const on = filter === k;
             return (
-              <Pressable key={k} onPress={() => setFilter(k)} style={{ backgroundColor: on ? whiteColor : whiteOpacity2, borderRadius: spacings.ExtraLarge, paddingHorizontal: spacings.large, paddingVertical: spacings.normal, marginRight: spacings.normal }}>
-                <AppText variant="label" color={on ? primaryColor : whiteColor}>{T.filters[k]} {loads ? count(k) : ""}</AppText>
+              <Pressable key={k} onPress={() => setFilter(k)} style={[BaseStyle.flex, BaseStyle.alignItemsCenter, { backgroundColor: on ? primaryColor : "transparent", borderRadius: spacings.ExtraLarge, paddingVertical: spacings.normal }]}>
+                <AppText variant="label" color={on ? whiteColor : primaryColor}>{T.filters[k]}</AppText>
+                <AppText variant="caption" color={on ? whiteColor : mediumGrayColor}>{loads ? count(k) : "-"}</AppText>
               </Pressable>
             );
           })}
-        </ScrollView>
-      </HeaderBand>
+        </View>
+      </View>
       <ScrollView
-        contentContainerStyle={{ padding: spacings.ExtraLarge, paddingBottom: spacings.ExtraLarge2x, flexGrow: 1 }}
+        contentContainerStyle={{ padding: spacings.large + 1, paddingTop: spacings.ExtraLarge, paddingBottom: spacings.ExtraLarge2x, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={primaryColor} />}
       >
         {!loads && !error ? <ActivityIndicator color={primaryColor} style={{ marginTop: spacings.ExtraLarge2x }} /> : null}

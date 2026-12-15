@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Switch, View } from "react-native";
-import { AppButton, AppInput, AppText, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
+import { AppButton, AppIcon, AppInput, AppText, HeaderBand, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
 import { AU_STATES, RATE_TYPES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { dateOptions, getCategories, postLoad } from "../../services/loads";
-import { primaryColor, borderColor, errorColor, whiteColor, mediumGrayColor } from "../../constants/Color";
+import { widthPercentageToDP as wp } from "../../utils";
+import { primaryColor, borderColor, errorColor, whiteColor, whiteOpacity2, whiteOpacity7, mediumGrayColor } from "../../constants/Color";
 
 const T = TEXT.sender;
 const EMPTY = { category: "", fromSuburb: "", fromState: "", toSuburb: "", toState: "", pickup: "", delivery: "", truck: "", weight: "", pallets: "", litres: "", rate: "", rateType: "per load", negotiable: false, notes: "" };
@@ -78,13 +79,30 @@ const PostLoad = () => {
   const reset = () => { setDone(false); setForm(EMPTY); setErrors({}); setFormKey((k) => k + 1); };
 
   return (
-    <ScreenWrapper scroll edges={["top"]} key={formKey}>
-      <AppText variant="title">{T.postTitle}</AppText>
-      <AppText variant="body" muted style={{ marginTop: spacings.small }}>{T.postSub}</AppText>
+    <ScreenWrapper
+      scroll
+      edges={[]}
+      key={formKey}
+      header={(
+        <HeaderBand extra={spacings.ExtraLarge}>
+          <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
+            <View style={BaseStyle.flex}>
+              <AppText variant="title" color={whiteColor}>{T.postTitle}</AppText>
+              <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.xsmall }}>{T.postSub}</AppText>
+            </View>
+            <View style={[BaseStyle.alignJustifyCenter, { width: wp(14), height: wp(14), borderRadius: wp(4.5), backgroundColor: whiteOpacity2 }]}>
+              <AppIcon family="mci" name="truck-fast-outline" size={wp(8)} color={whiteColor} />
+            </View>
+          </View>
+        </HeaderBand>
+      )}
+    >
       {loadError ? <AppText variant="caption" color={errorColor} style={{ marginTop: spacings.normal }}>{loadError}</AppText> : null}
 
-      <Section title={T.category} />
+      <View style={{ backgroundColor: whiteColor, borderRadius: spacings.large, padding: spacings.large, marginTop: -spacings.ExtraLarge2x, shadowColor: "#0F172A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+        <AppText variant="heading" style={{ marginBottom: spacings.large }}>{T.category}</AppText>
       <OptionSelect required label={T.category} value={form.category} options={catOptions} placeholder={T.categoryPlaceholder} sheetTitle={T.categorySheet} icon="pricetag-outline" onChange={set("category")} error={errors.category} />
+      </View>
 
       <Section title={T.pickupSection} />
       <AppInput required label={T.suburb} icon="location-outline" placeholder={T.suburbPlaceholder} value={form.fromSuburb} onChangeText={set("fromSuburb")} error={errors.fromSuburb} />

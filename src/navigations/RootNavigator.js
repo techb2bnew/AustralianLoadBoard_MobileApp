@@ -12,6 +12,7 @@ import SenderTabs from "./SenderTabs";
 import LoadDetail from "../screens/Sender/LoadDetail";
 import EditProfile from "../screens/Sender/EditProfile";
 import PrivacyPolicy from "../screens/Sender/PrivacyPolicy";
+import ReportProblem from "../screens/Sender/ReportProblem";
 import { ROUTES } from "../constants/constant";
 
 const Stack = createNativeStackNavigator();
@@ -29,6 +30,7 @@ const RootNavigator = () => (
       <Stack.Screen name={ROUTES.LOAD_DETAIL} component={LoadDetail} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfile} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.PRIVACY} component={PrivacyPolicy} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.REPORT} component={ReportProblem} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.HOME} component={Home} options={{ animation: "fade", gestureEnabled: false }} />
     </Stack.Navigator>
   </NavigationContainer>
