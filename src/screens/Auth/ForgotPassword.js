@@ -55,7 +55,7 @@ const ForgotPassword = ({ navigation }) => {
 
       {step === 0 ? (
         <>
-          <AppInput
+          <AppInput required
             label={TEXT.login.email} icon="mail-outline" placeholder={TEXT.login.emailPlaceholder}
             value={email} onChangeText={(v) => { setEmail(v); setErrors({}); }} error={errors.email}
             keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
@@ -84,11 +84,11 @@ const ForgotPassword = ({ navigation }) => {
 
       {step === 2 ? (
         <>
-          <AppInput
+          <AppInput required
             label={T.newPassword} icon="lock-closed-outline" placeholder={T.newPasswordPlaceholder}
             value={password} onChangeText={(v) => { setPassword(v); setErrors({}); }} error={errors.password} secure
           />
-          <AppInput
+          <AppInput required
             label={T.confirmPassword} icon="lock-closed-outline" placeholder={T.confirmPasswordPlaceholder}
             value={confirm} onChangeText={(v) => { setConfirm(v); setErrors({}); }} error={errors.confirm} secure
           />

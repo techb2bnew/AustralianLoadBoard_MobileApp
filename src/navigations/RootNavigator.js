@@ -6,6 +6,12 @@ import Login from "../screens/Auth/Login";
 import Signup from "../screens/Auth/Signup";
 import ForgotPassword from "../screens/Auth/ForgotPassword";
 import PendingApproval from "../screens/Auth/PendingApproval";
+import Documents from "../screens/Auth/Documents";
+import Home from "../screens/Common/Home";
+import SenderTabs from "./SenderTabs";
+import LoadDetail from "../screens/Sender/LoadDetail";
+import EditProfile from "../screens/Sender/EditProfile";
+import PrivacyPolicy from "../screens/Sender/PrivacyPolicy";
 import { ROUTES } from "../constants/constant";
 
 const Stack = createNativeStackNavigator();
@@ -18,6 +24,12 @@ const RootNavigator = () => (
       <Stack.Screen name={ROUTES.SIGNUP} component={Signup} />
       <Stack.Screen name={ROUTES.FORGOT} component={ForgotPassword} />
       <Stack.Screen name={ROUTES.PENDING} component={PendingApproval} options={{ animation: "fade", gestureEnabled: false }} />
+      <Stack.Screen name={ROUTES.DOCUMENTS} component={Documents} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.SENDER_TABS} component={SenderTabs} options={{ animation: "fade", gestureEnabled: false }} />
+      <Stack.Screen name={ROUTES.LOAD_DETAIL} component={LoadDetail} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfile} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.PRIVACY} component={PrivacyPolicy} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.HOME} component={Home} options={{ animation: "fade", gestureEnabled: false }} />
     </Stack.Navigator>
   </NavigationContainer>
 );

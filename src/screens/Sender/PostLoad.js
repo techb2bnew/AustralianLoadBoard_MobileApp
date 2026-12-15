@@ -1,0 +1,122 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Switch, View } from "react-native";
+import { AppButton, AppInput, AppText, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
+import { AU_STATES, RATE_TYPES, TEXT, TRUCK_TYPES } from "../../constants/constant";
+import { BaseStyle } from "../../constants/Style";
+import { spacings } from "../../constants/Fonts";
+import { dateOptions, getCategories, postLoad } from "../../services/loads";
+import { primaryColor, borderColor, errorColor, whiteColor, mediumGrayColor } from "../../constants/Color";
+
+const T = TEXT.sender;
+const EMPTY = { category: "", fromSuburb: "", fromState: "", toSuburb: "", toState: "", pickup: "", delivery: "", truck: "", weight: "", pallets: "", litres: "", rate: "", rateType: "per load", negotiable: false, notes: "" };
+const digits = (v) => v.replace(/\D/g, "").slice(0, 7);
+const money = (v) => v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 9);
+
+const Section = ({ title }) => <AppText variant="heading" style={{ marginTop: spacings.large, marginBottom: spacings.large }}>{title}</AppText>;
+
+const PostLoad = () => {
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [categories, setCategories] = useState([]);
+  const [loadError, setLoadError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [done, setDone] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
+
+  useEffect(() => {
+    getCategories().then((r) => { if (r.error) setLoadError(r.error); else setCategories(r.categories); });
+  }, []);
+
+  const catOptions = useMemo(() => categories.map((c) => ({ key: c.id, label: c.name })), [categories]);
+  const dates = useMemo(() => dateOptions(), []);
+  const deliveryDates = useMemo(() => dates.filter((d) => !form.pickup || d.key >= form.pickup), [dates, form.pickup]);
+  const catName = categories.find((c) => c.id === form.category)?.name || "";
+  const showLitres = catName === "Fuel" || form.rateType === "per litre" || form.rateType === "tanker load";
+
+  const validate = () => {
+    const e = {};
+    if (!form.category) e.category = T.errors.category;
+    if (!form.fromSuburb.trim()) e.fromSuburb = T.errors.suburb;
+    if (!form.fromState) e.fromState = T.errors.state;
+    if (!form.toSuburb.trim()) e.toSuburb = T.errors.suburb;
+    if (!form.toState) e.toState = T.errors.state;
+    if (!form.pickup) e.pickup = T.errors.pickup;
+    if (form.pickup && form.delivery && form.delivery < form.pickup) e.delivery = T.errors.deliveryBefore;
+    if (!(parseFloat(form.rate) > 0)) e.rate = T.errors.rate;
+    if (!form.weight && !form.pallets && !(showLitres && form.litres)) e.weight = T.errors.size;
+    return e;
+  };
+
+  const submit = async () => {
+    const e = validate();
+    setErrors(e);
+    setSubmitError("");
+    if (Object.keys(e).length) return;
+    setBusy(true);
+    const res = await postLoad({
+      categoryId: form.category,
+      fromPlace: `${form.fromSuburb.trim()} ${form.fromState}`,
+      toPlace: `${form.toSuburb.trim()} ${form.toState}`,
+      pickupDate: form.pickup,
+      deliveryDate: form.delivery,
+      truckType: form.truck,
+      weightKg: form.weight ? parseInt(form.weight, 10) : null,
+      pallets: form.pallets ? parseInt(form.pallets, 10) : null,
+      litres: showLitres && form.litres ? parseInt(form.litres, 10) : null,
+      rate: parseFloat(form.rate),
+      rateType: form.rateType,
+      negotiable: form.negotiable,
+      notes: form.notes,
+    });
+    setBusy(false);
+    if (res.error) { setSubmitError(res.error); return; }
+    setDone(true);
+  };
+
+  const reset = () => { setDone(false); setForm(EMPTY); setErrors({}); setFormKey((k) => k + 1); };
+
+  return (
+    <ScreenWrapper scroll edges={["top"]} key={formKey}>
+      <AppText variant="title">{T.postTitle}</AppText>
+      <AppText variant="body" muted style={{ marginTop: spacings.small }}>{T.postSub}</AppText>
+      {loadError ? <AppText variant="caption" color={errorColor} style={{ marginTop: spacings.normal }}>{loadError}</AppText> : null}
+
+      <Section title={T.category} />
+      <OptionSelect required label={T.category} value={form.category} options={catOptions} placeholder={T.categoryPlaceholder} sheetTitle={T.categorySheet} icon="pricetag-outline" onChange={set("category")} error={errors.category} />
+
+      <Section title={T.pickupSection} />
+      <AppInput required label={T.suburb} icon="location-outline" placeholder={T.suburbPlaceholder} value={form.fromSuburb} onChangeText={set("fromSuburb")} error={errors.fromSuburb} />
+      <OptionSelect required label={T.state} value={form.fromState} options={AU_STATES} placeholder={T.state} sheetTitle={T.state} onChange={set("fromState")} error={errors.fromState} />
+      <OptionSelect required label={T.pickupDate} value={form.pickup} options={dates} placeholder={T.datePlaceholder} sheetTitle={T.dateSheet} icon="calendar-outline" onChange={set("pickup")} error={errors.pickup} />
+
+      <Section title={T.deliverySection} />
+      <AppInput required label={T.suburb} icon="flag-outline" placeholder={T.suburbPlaceholder} value={form.toSuburb} onChangeText={set("toSuburb")} error={errors.toSuburb} />
+      <OptionSelect required label={T.state} value={form.toState} options={AU_STATES} placeholder={T.state} sheetTitle={T.state} onChange={set("toState")} error={errors.toState} />
+      <OptionSelect label={T.deliveryDate} value={form.delivery} options={deliveryDates} placeholder={T.datePlaceholder} sheetTitle={T.dateSheet} icon="calendar-outline" onChange={set("delivery")} error={errors.delivery} />
+
+      <Section title={T.sizeSection} />
+      <OptionSelect label={T.truck} value={form.truck} options={TRUCK_TYPES} placeholder={T.truckPlaceholder} sheetTitle={T.truckSheet} icon="bus-outline" onChange={set("truck")} />
+      <AppInput label={T.weight} icon="barbell-outline" placeholder="e.g. 18000" value={form.weight} onChangeText={(v) => set("weight")(digits(v))} keyboardType="number-pad" error={errors.weight} />
+      <AppInput label={T.pallets} icon="albums-outline" placeholder="e.g. 22" value={form.pallets} onChangeText={(v) => set("pallets")(digits(v))} keyboardType="number-pad" />
+      {showLitres ? <AppInput label={T.litres} icon="water-outline" placeholder="e.g. 36000" value={form.litres} onChangeText={(v) => set("litres")(digits(v))} keyboardType="number-pad" /> : null}
+
+      <Section title={T.rateSection} />
+      <AppInput required label={T.rate} icon="cash-outline" placeholder={T.ratePlaceholder} value={form.rate} onChangeText={(v) => set("rate")(money(v))} keyboardType="decimal-pad" error={errors.rate} />
+      <OptionSelect required label={T.rateType} value={form.rateType} options={RATE_TYPES} placeholder={T.rateType} sheetTitle={T.rateTypeSheet} icon="pricetags-outline" onChange={set("rateType")} />
+      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween, { marginBottom: spacings.large }]}>
+        <AppText variant="label">{T.negotiable}</AppText>
+        <Switch value={form.negotiable} onValueChange={set("negotiable")} trackColor={{ false: borderColor, true: primaryColor }} thumbColor={whiteColor} ios_backgroundColor={borderColor} />
+      </View>
+      <AppInput label={T.notes} icon="document-text-outline" placeholder={T.notesPlaceholder} value={form.notes} onChangeText={set("notes")} multiline maxLength={500} />
+
+      {submitError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginBottom: spacings.normal }]}>{submitError}</AppText> : null}
+      <AppButton title={T.submit} icon="paper-plane-outline" loading={busy} onPress={submit} style={{ marginBottom: spacings.ExtraLarge }} />
+
+      <SuccessModal visible={done} title={T.posted} message={T.postedMsg} buttonText={T.postAnother} onPress={reset} />
+    </ScreenWrapper>
+  );
+};
+
+export default PostLoad;

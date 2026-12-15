@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import { ActivityIndicator, Animated, Easing, View } from "react-native";
 import { AppIcon, AppText, Logo, ScreenWrapper } from "../../components/common";
-import { APP_NAME, APP_REGION, APP_TAGLINE, ROUTES } from "../../constants/constant";
+import { APP_NAME, APP_REGION, APP_TAGLINE } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { primaryColor, whiteColor, whiteOpacity1, whiteOpacity2, whiteOpacity7 } from "../../constants/Color";
+import { resolveStart } from "../../services/auth";
 import { heightPercentageToDP as hp, widthPercentageToDP as wp } from "../../utils";
 
 const SPLASH_MS = 3000;
@@ -27,8 +28,12 @@ const Splash = ({ navigation }) => {
     ]).start();
     const loop = Animated.loop(Animated.timing(truck, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
-    const t = setTimeout(() => navigation.replace(ROUTES.LOGIN), SPLASH_MS);
-    return () => { clearTimeout(t); loop.stop(); };
+    let alive = true;
+    const t = setTimeout(async () => {
+      const { route } = await resolveStart();
+      if (alive) navigation.reset({ index: 0, routes: [route] });
+    }, SPLASH_MS);
+    return () => { alive = false; clearTimeout(t); loop.stop(); };
   }, [logo, text, truck, navigation]);
 
   const truckX = truck.interpolate({ inputRange: [0, 1], outputRange: [-wp(12), ROAD_W] });

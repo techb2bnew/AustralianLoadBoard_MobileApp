@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import AppText from "./AppText";
 import AppIcon from "./AppIcon";
+import FieldLabel from "./FieldLabel";
+import { useScrollIntoView } from "./KeyboardScroll";
 import { BaseStyle } from "../../constants/Style";
 import { spacings, style as fonts } from "../../constants/Fonts";
 import { heightPercentageToDP as hp } from "../../utils";
@@ -9,14 +11,17 @@ import {
   inkColor, mediumGrayColor, borderColor, primaryColor, errorColor, whiteColor,
 } from "../../constants/Color";
 
-const AppInput = ({ label, icon, error, secure, style, ...rest }) => {
+const AppInput = ({ label, required, icon, error, secure, style, onFocus, ...rest }) => {
   const [focused, setFocused] = useState(false);
+  const boxRef = useRef(null);
+  const scrollIntoView = useScrollIntoView();
   const [hidden, setHidden] = useState(!!secure);
   const ring = error ? errorColor : focused ? primaryColor : borderColor;
   return (
     <View style={[BaseStyle.width100Percent, { marginBottom: spacings.large }, style]}>
-      {label ? <AppText variant="label" style={{ marginBottom: spacings.normal }}>{label}</AppText> : null}
+      <FieldLabel label={label} required={required} gap={spacings.normal} />
       <View
+        ref={boxRef}
         style={[
           BaseStyle.flexDirectionRow,
           BaseStyle.alignItemsCenter,
@@ -30,7 +35,7 @@ const AppInput = ({ label, icon, error, secure, style, ...rest }) => {
           {...rest}
           secureTextEntry={hidden}
           placeholderTextColor={mediumGrayColor}
-          onFocus={() => setFocused(true)}
+          onFocus={(e) => { setFocused(true); if (scrollIntoView) scrollIntoView(boxRef.current); if (onFocus) onFocus(e); }}
           onBlur={() => setFocused(false)}
           style={[BaseStyle.flex, fonts.fontSizeNormal1x, { color: inkColor, padding: 0 }]}
         />

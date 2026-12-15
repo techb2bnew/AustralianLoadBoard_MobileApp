@@ -4,7 +4,8 @@ import { AppButton, AppInput, AppText, AuthLayout } from "../../components/commo
 import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings, style as fonts } from "../../constants/Fonts";
-import { primaryColor } from "../../constants/Color";
+import { primaryColor, errorColor } from "../../constants/Color";
+import { resolveStart, signIn, signOut } from "../../services/auth";
 import { validateLogin } from "./validation";
 
 const T = TEXT.login;
@@ -14,21 +15,31 @@ const Login = ({ navigation }) => {
   const [errors, setErrors] = useState({});
   const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
 
-  const submit = () => {
+  const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState("");
+
+  const submit = async () => {
     const e = validateLogin(form);
     setErrors(e);
+    setFormError("");
     if (Object.keys(e).length) return;
-    // Supabase sign-in is wired in the next step
+    setLoading(true);
+    const res = await signIn(form);
+    if (res.error) { setLoading(false); setFormError(res.error); return; }
+    const { route, error } = await resolveStart();
+    setLoading(false);
+    if (error) { setFormError(error); if (route.name === ROUTES.LOGIN) await signOut(); return; }
+    navigation.reset({ index: 0, routes: [route] });
   };
 
   return (
     <AuthLayout title={T.title} subtitle={T.subtitle} showLogo>
-      <AppInput
+      <AppInput required
         label={T.email} icon="mail-outline" placeholder={T.emailPlaceholder}
         value={form.email} onChangeText={set("email")} error={errors.email}
         keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
       />
-      <AppInput
+      <AppInput required
         label={T.password} icon="lock-closed-outline" placeholder={T.passwordPlaceholder}
         value={form.password} onChangeText={set("password")} error={errors.password} secure
       />
@@ -37,7 +48,8 @@ const Login = ({ navigation }) => {
         <AppText variant="label" color={primaryColor}>{T.forgot}</AppText>
       </Pressable>
 
-      <AppButton title={T.button} onPress={submit} />
+      {formError ? <AppText variant="caption" color={errorColor} style={{ marginBottom: spacings.normal }}>{formError}</AppText> : null}
+      <AppButton title={T.button} onPress={submit} loading={loading} />
 
       <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { marginTop: spacings.ExtraLarge }]}>
         <AppText variant="body" muted>{T.noAccount} </AppText>

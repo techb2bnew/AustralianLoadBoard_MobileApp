@@ -3,6 +3,7 @@ import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppText from "./AppText";
 import AppIcon from "./AppIcon";
+import FieldLabel from "./FieldLabel";
 import { ROLES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
@@ -20,7 +21,7 @@ const IconTile = ({ icon, on, size = 10 }) => (
 );
 
 // Looks like an input; tapping opens a bottom sheet with the roles.
-const RoleSelect = ({ label, value, onChange, error }) => {
+const RoleSelect = ({ label, required, value, onChange, error }) => {
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const current = ROLES.find((r) => r.key === value);
@@ -30,7 +31,7 @@ const RoleSelect = ({ label, value, onChange, error }) => {
 
   return (
     <View style={[BaseStyle.width100Percent, { marginBottom: spacings.large }]}>
-      {label ? <AppText variant="label" style={{ marginBottom: spacings.small }}>{label}</AppText> : null}
+      <FieldLabel label={label} required={required} />
       <Pressable
         onPress={() => setOpen(true)}
         style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.borderRadius10, BaseStyle.borderWidth1, { height: hp(5.5), paddingHorizontal: spacings.large, backgroundColor: whiteColor, borderColor: ring }]}

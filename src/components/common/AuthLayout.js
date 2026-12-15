@@ -1,9 +1,10 @@
 import React from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppText from "./AppText";
 import AppIcon from "./AppIcon";
 import Logo from "./Logo";
+import { KeyboardScrollContext, useKeyboardScroll } from "./KeyboardScroll";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { widthPercentageToDP as wp } from "../../utils";
@@ -12,11 +13,12 @@ import { primaryColor, whiteColor, whiteOpacity1, whiteOpacity7, whiteOpacity2, 
 // Teal curved header + scrolling form body for Login / Signup
 const AuthLayout = ({ title, subtitle, onBack, showLogo, children }) => {
   const insets = useSafeAreaInsets();
+  const { scrollRef, scrollIntoView } = useKeyboardScroll();
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
       <StatusBar barStyle="light-content" backgroundColor={primaryColor} />
-      <KeyboardAvoidingView style={BaseStyle.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={local.grow}>
+      <KeyboardAvoidingView style={BaseStyle.flex} behavior="padding">
+        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={local.grow}>
           <View
             style={[
               BaseStyle.overflowHidden,
@@ -37,7 +39,7 @@ const AuthLayout = ({ title, subtitle, onBack, showLogo, children }) => {
             <AppText variant="title" color={whiteColor}>{title}</AppText>
             <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.small }}>{subtitle}</AppText>
           </View>
-          <View style={[BaseStyle.flex, { padding: spacings.ExtraLarge, paddingBottom: insets.bottom + spacings.ExtraLarge }]}>{children}</View>
+          <View style={[BaseStyle.flex, { padding: spacings.ExtraLarge, paddingBottom: insets.bottom + spacings.ExtraLarge }]}><KeyboardScrollContext.Provider value={scrollIntoView}>{children}</KeyboardScrollContext.Provider></View>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

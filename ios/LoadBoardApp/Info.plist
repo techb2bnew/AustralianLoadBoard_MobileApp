@@ -97,5 +97,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your documents to verify your account.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of your documents to verify your account.</string>
 </dict>
 </plist>
