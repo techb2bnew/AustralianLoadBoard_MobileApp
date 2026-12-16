@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
-import { AppButton, AppInput, AppText, AuthLayout } from "../../components/common";
+import { AppButton, AppInput, AppText, AuthLayout, ContactSheet } from "../../components/common";
 import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings, style as fonts } from "../../constants/Fonts";
@@ -15,6 +15,7 @@ const Login = ({ navigation }) => {
   const [errors, setErrors] = useState({});
   const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
 
+  const [contactOpen, setContactOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -57,6 +58,17 @@ const Login = ({ navigation }) => {
           <AppText variant="body" color={primaryColor} style={fonts.fontWeightMedium1x}>{T.createAccount}</AppText>
         </Pressable>
       </View>
+
+      <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { marginTop: spacings.ExtraLarge2x }]}>
+        <Pressable onPress={() => navigation.navigate(ROUTES.PRIVACY)} hitSlop={8}>
+          <AppText variant="caption" muted>{TEXT.contact.privacyLink}</AppText>
+        </Pressable>
+        <AppText variant="caption" muted>{"   |   "}</AppText>
+        <Pressable onPress={() => setContactOpen(true)} hitSlop={8}>
+          <AppText variant="caption" muted>{TEXT.contact.link}</AppText>
+        </Pressable>
+      </View>
+      <ContactSheet visible={contactOpen} onClose={() => setContactOpen(false)} />
     </AuthLayout>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { AppButton, AppText, ConfirmDialog } from "../common";
+import ProofSheet from "./ProofSheet";
 import { JOB_STEPS, TEXT } from "../../constants/constant";
 import { spacings } from "../../constants/Fonts";
 import { advanceJob } from "../../services/offers";
@@ -14,6 +15,7 @@ const JobStatus = ({ booking, onChanged }) => {
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [proofOpen, setProofOpen] = useState(false);
   const done = booking.step >= 5;
   const next = JOB_STEPS[booking.step + 1];
 
@@ -33,9 +35,14 @@ const JobStatus = ({ booking, onChanged }) => {
       ) : !booking.driver_id ? (
         <AppText variant="body" muted style={{ marginTop: spacings.normal }}>{T.needDriver}</AppText>
       ) : (
-        <View style={{ marginTop: spacings.large }}><AppButton title={T.nextStep(next)} icon="arrow-forward-circle-outline" onPress={() => setAsk(true)} /></View>
+        <View style={{ marginTop: spacings.large }}>
+          {booking.step === 4
+            ? <AppButton title={TEXT.proof.ctaButton} icon="camera-outline" onPress={() => setProofOpen(true)} />
+            : <AppButton title={T.nextStep(next)} icon="arrow-forward-circle-outline" onPress={() => setAsk(true)} />}
+        </View>
       )}
       {error ? <AppText variant="caption" color={errorColor} style={{ marginTop: spacings.normal }}>{error}</AppText> : null}
+      <ProofSheet visible={proofOpen} bookingId={booking.id} onClose={() => setProofOpen(false)} onDone={() => { setProofOpen(false); setError(""); onChanged(); }} />
       <ConfirmDialog visible={ask} title={T.nextTitle(next)} message={T.nextMsg} confirmText={T.nextYes} cancelText={TEXT.offers.cancel} icon="arrow-forward-circle-outline" loading={busy} onConfirm={confirm} onCancel={() => setAsk(false)} />
     </View>
   );

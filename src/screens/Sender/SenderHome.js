@@ -44,7 +44,7 @@ const SenderHome = ({ navigation, route }) => {
         contentContainerStyle={{ paddingBottom: spacings.ExtraLarge2x }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={primaryColor} />}
       >
-        <HeaderBand>
+        <HeaderBand bell>
           <AppText variant="title" color={whiteColor}>{T.hello}{name ? `, ${name.split(" ")[0]}` : ""}</AppText>
           <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.small }}>{T.homeSub}</AppText>
         </HeaderBand>

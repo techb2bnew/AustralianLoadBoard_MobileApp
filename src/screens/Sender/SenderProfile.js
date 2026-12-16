@@ -1,12 +1,13 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppIcon, AppText, Avatar, ConfirmDialog, HeaderBand } from "../../components/common";
+import { AppIcon, AppText, Avatar, ConfirmDialog, ContactSheet, HeaderBand } from "../../components/common";
 import { BaseStyle } from "../../constants/Style";
 import { AU_STATES, ROLES, ROUTES, TEXT } from "../../constants/constant";
 import { spacings } from "../../constants/Fonts";
 import { widthPercentageToDP as wp } from "../../utils";
 import { getFullProfile, deleteMyAccount } from "../../services/profile";
+import { getDriverJobs } from "../../services/offers";
 import { getDocsState } from "../../services/documents";
 import { signOut } from "../../services/auth";
 import { formatAbn, getMyLoads } from "../../services/loads";
@@ -55,6 +56,7 @@ const Heading = ({ children }) => <AppText variant="subheading" style={{ marginT
 
 const SenderProfile = ({ navigation }) => {
   const [p, setP] = useState(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const [company, setCompany] = useState(null);
   const [docs, setDocs] = useState(null);
   const [loadStats, setLoadStats] = useState(null);
@@ -64,8 +66,13 @@ const SenderProfile = ({ navigation }) => {
   const [deleteError, setDeleteError] = useState("");
 
   useFocusEffect(useCallback(() => {
-    getFullProfile().then((r) => { if (r.error) setError(r.error); else { setError(""); setP(r.profile); setCompany(r.company); } });
-    getMyLoads().then((r) => { if (!r.error) setLoadStats({ total: r.loads.length, booked: r.loads.filter((l) => l.status === "booked").length }); });
+    getFullProfile().then((r) => {
+      if (r.error) { setError(r.error); return; }
+      setError(""); setP(r.profile); setCompany(r.company);
+      // a driver has no loads of their own: show their jobs instead
+      if (r.profile.role === "driver") getDriverJobs().then((j) => { if (!j.error) setLoadStats({ total: j.jobs.length, booked: j.jobs.filter((x) => x.step >= 5).length }); });
+      else getMyLoads().then((l) => { if (!l.error) setLoadStats({ total: l.loads.length, booked: l.loads.filter((x) => x.status === "booked").length }); });
+    });
     getDocsState().then((r) => { if (!r.error) setDocs({ verified: r.items.filter((i) => i.state === "verified").length, total: r.total }); });
   }, []));
 
@@ -117,9 +124,9 @@ const SenderProfile = ({ navigation }) => {
 
         <View style={{ paddingHorizontal: spacings.large + 1, marginTop: OVERLAP }}>
           <View style={[CARD, BaseStyle.flexDirectionRow, { paddingVertical: spacings.large }]}>
-            <Stat value={loadStats ? loadStats.total : "-"} label={T.statLoads} />
+            <Stat value={loadStats ? loadStats.total : "-"} label={p?.role === "driver" ? TEXT.driver.statJobs : T.statLoads} />
             <View style={{ width: 1, backgroundColor: borderColor }} />
-            <Stat value={loadStats ? loadStats.booked : "-"} label={T.statBooked} />
+            <Stat value={loadStats ? loadStats.booked : "-"} label={p?.role === "driver" ? TEXT.driver.statDone : T.statBooked} />
             <View style={{ width: 1, backgroundColor: borderColor }} />
             <Stat value={docs ? `${docs.verified}/${docs.total}` : "-"} label={T.statDocs} />
           </View>
@@ -151,7 +158,8 @@ const SenderProfile = ({ navigation }) => {
           <View style={[CARD, { marginTop: spacings.ExtraLarge }]}>
             <Row icon="create-outline" label={T.editBtn} onPress={() => navigation.navigate(ROUTES.EDIT_PROFILE)} />
             <Row icon="folder-open-outline" label={T.documents} value={docs ? T.documentsSub(docs.verified, docs.total) : ""} onPress={() => navigation.navigate(ROUTES.DOCUMENTS, { fromProfile: true })} />
-            <Row icon="shield-checkmark-outline" label={T.privacy} onPress={() => navigation.navigate(ROUTES.PRIVACY)} last />
+            <Row icon="shield-checkmark-outline" label={T.privacy} onPress={() => navigation.navigate(ROUTES.PRIVACY)} />
+            <Row icon="chatbubble-ellipses-outline" label={T.contact} onPress={() => setContactOpen(true)} last />
           </View>
 
           <View style={[CARD, { marginTop: spacings.ExtraLarge }]}>
@@ -162,6 +170,7 @@ const SenderProfile = ({ navigation }) => {
         </View>
       </ScrollView>
 
+      <ContactSheet visible={contactOpen} onClose={() => setContactOpen(false)} />
       <ConfirmDialog visible={dialog === "signout"} title={T.signOutTitle} message={T.signOutMsg} confirmText={T.signOut} cancelText={T.cancel} icon="log-out-outline" loading={busy} onConfirm={logout} onCancel={() => setDialog("")} />
       <ConfirmDialog visible={dialog === "delete"} danger title={T.deleteTitle} message={T.deleteMsg} confirmText={T.deleteYes} cancelText={T.cancel} loading={busy} onConfirm={remove} onCancel={() => setDialog("")} />
     </View>

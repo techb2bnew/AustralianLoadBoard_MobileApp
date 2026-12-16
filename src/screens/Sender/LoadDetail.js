@@ -18,6 +18,7 @@ import SenderOffers from "../../components/offers/SenderOffers";
 import DriverAssign from "../../components/offers/DriverAssign";
 import PassToCarriers from "../../components/offers/PassToCarriers";
 import JobStatus from "../../components/offers/JobStatus";
+import ProofCard from "../../components/offers/ProofCard";
 import { supabase } from "../../supabase/client";
 
 const T = TEXT.sender.detail;
@@ -110,7 +111,7 @@ const Tracking = ({ booking }) => (
 );
 
 const LoadDetail = ({ navigation, route }) => {
-  const { id, market, canBook, job, broker } = route.params;
+  const { id, market, canBook, job, broker, driver } = route.params;
   const [load, setLoad] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -164,7 +165,7 @@ const LoadDetail = ({ navigation, route }) => {
           {load ? (
             <View style={{ marginTop: spacings.large }}>
               <AppText variant="caption" color={whiteOpacity7}>{load.id}{load.category ? ` · ${load.category}` : ""}</AppText>
-              <AppText variant="title" color={whiteColor} style={{ marginTop: spacings.xsmall }}>{money(load.rate)} <AppText variant="body" color={whiteOpacity7}>{load.rate_type}{load.negotiable ? ` · ${T.negotiableTag}` : ""}</AppText></AppText>
+              {driver ? null : <AppText variant="title" color={whiteColor} style={{ marginTop: spacings.xsmall }}>{money(load.rate)} <AppText variant="body" color={whiteOpacity7}>{load.rate_type}{load.negotiable ? ` · ${T.negotiableTag}` : ""}</AppText></AppText>}
             </View>
           ) : null}
         </HeaderBand>
@@ -192,18 +193,19 @@ const LoadDetail = ({ navigation, route }) => {
 
               {market && canBook && load.status === "open" ? <CarrierActions broker={broker} load={load} onBooked={() => navigation.goBack()} /> : null}
               {!market && !job && load.status === "open" ? <SenderOffers loadId={load.id} onChanged={fetchLoad} /> : null}
-              {job && load.booking && !broker ? <DriverAssign booking={load.booking} onChanged={fetchLoad} /> : null}
+              {job && load.booking && !broker && !driver ? <DriverAssign booking={load.booking} onChanged={fetchLoad} /> : null}
               {job && load.booking && !broker ? <JobStatus booking={load.booking} onChanged={fetchLoad} /> : null}
               {job && load.booking && broker ? <PassToCarriers booking={load.booking} child={child} onChanged={fetchLoad} onOpenChild={(cid) => navigation.push(ROUTES.LOAD_DETAIL, { id: cid })} /> : null}
-              {market ? null : <Tracking booking={load.booking} />}
+              {!market && load.booking && load.booking.step >= 5 ? <ProofCard bookingId={load.booking.id} /> : null}
+              {market ? null : <Tracking booking={driver && load.booking ? { ...load.booking, agreed_rate: null } : load.booking} />}
 
               <View style={[BaseStyle.flexDirectionRow, { marginTop: spacings.ExtraLarge }]}>
-                <Pressable onPress={() => navigation.navigate(ROUTES.LOAD_HISTORY, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: primaryColor, backgroundColor: whiteColor }]}>
+                {driver ? null : <Pressable onPress={() => navigation.navigate(ROUTES.LOAD_HISTORY, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: primaryColor, backgroundColor: whiteColor }]}>
                   <AppIcon name="time-outline" size={wp(5)} color={primaryColor} style={{ marginRight: spacings.small }} />
                   <AppText variant="subheading" color={primaryColor}>{TEXT.history.button}</AppText>
-                </Pressable>
+                </Pressable>}
                 {!market && load.booking ? (
-                  <Pressable onPress={() => navigation.navigate(ROUTES.REPORT, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: errorColor, backgroundColor: whiteColor, marginLeft: spacings.normal }]}>
+                  <Pressable onPress={() => navigation.navigate(ROUTES.REPORT, { loadId: load.id })} style={[BaseStyle.flex, BaseStyle.flexDirectionRow, BaseStyle.alignJustifyCenter, { height: wp(13), borderRadius: spacings.large, borderWidth: 1.5, borderColor: errorColor, backgroundColor: whiteColor, marginLeft: driver ? 0 : spacings.normal }]}>
                     <AppIcon name="flag-outline" size={wp(5)} color={errorColor} style={{ marginRight: spacings.small }} />
                     <AppText variant="subheading" color={errorColor}>{T.report}</AppText>
                   </Pressable>

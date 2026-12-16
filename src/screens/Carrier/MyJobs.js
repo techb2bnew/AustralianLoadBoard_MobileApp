@@ -8,7 +8,7 @@ import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { widthPercentageToDP as wp } from "../../utils";
-import { getMyJobs } from "../../services/offers";
+import { getDriverJobs, getMyJobs } from "../../services/offers";
 import { primaryColor, whiteColor, whiteOpacity2, whiteOpacity7, mediumGrayColor, errorColor, backgroundColor } from "../../constants/Color";
 
 const T = TEXT.carrier;
@@ -16,15 +16,16 @@ const KEYS = ["all", "active", "done"];
 
 const MyJobs = ({ navigation, route }) => {
   const broker = !!route.params?.broker;
+  const driver = !!route.params?.driver;
   const [jobs, setJobs] = useState(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await getMyJobs();
+    const res = driver ? await getDriverJobs() : await getMyJobs();
     if (res.error) setError(res.error); else { setError(""); setJobs(res.jobs); }
-  }, []);
+  }, [driver]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   useLive(["bookings", "loads"], load);
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
@@ -38,8 +39,8 @@ const MyJobs = ({ navigation, route }) => {
       <HeaderBand>
         <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter]}>
           <View style={BaseStyle.flex}>
-            <AppText variant="title" color={whiteColor}>{broker ? TEXT.broker.jobsTitle : T.jobsTitle}</AppText>
-            <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.xsmall }}>{jobs ? (broker ? TEXT.broker.jobsSub : T.jobsSub)(jobs.length) : " "}</AppText>
+            <AppText variant="title" color={whiteColor}>{broker ? TEXT.broker.jobsTitle : driver ? TEXT.driver.jobsTitle : T.jobsTitle}</AppText>
+            <AppText variant="body" color={whiteOpacity7} style={{ marginTop: spacings.xsmall }}>{jobs ? (broker ? TEXT.broker.jobsSub : driver ? TEXT.driver.jobsSub : T.jobsSub)(jobs.length) : " "}</AppText>
           </View>
           <View style={[BaseStyle.alignJustifyCenter, { width: wp(12), height: wp(12), borderRadius: wp(6), backgroundColor: whiteOpacity2 }]}>
             <AppIcon name="briefcase-outline" size={wp(6)} color={whiteColor} />
@@ -65,8 +66,8 @@ const MyJobs = ({ navigation, route }) => {
       >
         {!jobs && !error ? <ActivityIndicator color={primaryColor} style={{ marginTop: spacings.ExtraLarge2x }} /> : null}
         {error ? <AppText variant="body" color={errorColor}>{error}</AppText> : null}
-        {jobs && shown.length === 0 ? <EmptyLoads title={(filter === "done" ? T.emptyDone : T.emptyActive).title} subtitle={(filter === "done" ? T.emptyDone : T.emptyActive).sub} /> : null}
-        {shown.map((j) => <JobCard key={j.id} job={j} broker={broker} onPress={() => navigation.navigate(ROUTES.LOAD_DETAIL, { id: j.load.id, job: true, broker })} />)}
+        {jobs && shown.length === 0 ? <EmptyLoads title={(filter === "done" ? (driver ? TEXT.driver : T).emptyDone : (driver ? TEXT.driver : T).emptyActive).title} subtitle={(filter === "done" ? (driver ? TEXT.driver : T).emptyDone : (driver ? TEXT.driver : T).emptyActive).sub} /> : null}
+        {shown.map((j) => <JobCard key={j.id} job={j} broker={broker} driver={driver} onPress={() => navigation.navigate(ROUTES.LOAD_DETAIL, { id: j.load.id, job: true, broker, driver })} />)}
       </ScrollView>
     </View>
   );

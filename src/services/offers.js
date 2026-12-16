@@ -52,6 +52,15 @@ export const getMyJobs = async () => {
   return { jobs };
 };
 
+// Jobs assigned to me as a driver (a driver only sees the jobs they were given)
+export const getDriverJobs = async () => {
+  const { profile, error: pe } = await getMyProfile();
+  if (pe || !profile) return { error: pe || FAIL };
+  const { data, error } = await supabase.from("bookings").select(JOB_SELECT).eq("driver_id", profile.id).order("created_at", { ascending: false });
+  if (error) return { error: FAIL };
+  return { jobs: (data || []).map(shapeJob) };
+};
+
 // Offers this company still has open (waiting for the sender, or a counter waiting for us)
 export const getMyOpenOffers = async () => {
   const { profile, error: pe } = await getMyProfile();

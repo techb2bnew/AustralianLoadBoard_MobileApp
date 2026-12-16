@@ -23,3 +23,5 @@ export { default as DocRows } from "./DocRows";
 export { default as FormSheet } from "./FormSheet";
 export { default as JobCard } from "./JobCard";
 export { default as Avatar } from "./Avatar";
+export { default as ContactSheet } from "./ContactSheet";
+export { default as NotificationBell } from "./NotificationBell";

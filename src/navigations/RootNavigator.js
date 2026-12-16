@@ -10,11 +10,13 @@ import Documents from "../screens/Auth/Documents";
 import Home from "../screens/Common/Home";
 import BrokerTabs from "./BrokerTabs";
 import CarrierTabs from "./CarrierTabs";
+import DriverTabs from "./DriverTabs";
 import PostLoad from "../screens/Sender/PostLoad";
 import SenderTabs from "./SenderTabs";
 import LoadDetail from "../screens/Sender/LoadDetail";
 import EditProfile from "../screens/Sender/EditProfile";
 import PrivacyPolicy from "../screens/Sender/PrivacyPolicy";
+import Notifications from "../screens/Common/Notifications";
 import ReportProblem from "../screens/Sender/ReportProblem";
 import LoadHistory from "../screens/Sender/LoadHistory";
 import { ROUTES } from "../constants/constant";
@@ -33,12 +35,14 @@ const RootNavigator = () => (
       <Stack.Screen name={ROUTES.SENDER_TABS} component={SenderTabs} options={{ animation: "fade", gestureEnabled: false }} />
       <Stack.Screen name={ROUTES.LOAD_DETAIL} component={LoadDetail} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfile} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.PRIVACY} component={PrivacyPolicy} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.REPORT} component={ReportProblem} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.LOAD_HISTORY} component={LoadHistory} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.BROKER_TABS} component={BrokerTabs} options={{ animation: "fade", gestureEnabled: false }} />
       <Stack.Screen name="PostLoadFull" component={PostLoad} options={{ animation: "slide_from_bottom" }} />
       <Stack.Screen name={ROUTES.CARRIER_TABS} component={CarrierTabs} options={{ animation: "fade", gestureEnabled: false }} />
+      <Stack.Screen name={ROUTES.DRIVER_TABS} component={DriverTabs} options={{ animation: "fade", gestureEnabled: false }} />
       <Stack.Screen name={ROUTES.HOME} component={Home} options={{ animation: "fade", gestureEnabled: false }} />
     </Stack.Navigator>
   </NavigationContainer>
