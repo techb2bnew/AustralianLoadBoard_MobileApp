@@ -1,4 +1,4 @@
-export const APP_NAME = "Australian Load Board";
+export const APP_NAME = "LoadMate";
 export const APP_TAGLINE = "Move freight. Find loads. Across Australia.";
 export const APP_REGION = "Australia";
 
@@ -646,7 +646,7 @@ export const PRIVACY = {
   title: "Privacy policy",
   updated: "Last updated December 2026",
   sections: [
-    { h: "Who we are", p: "Load Board connects senders, brokers, transport companies and drivers across Australia. We handle personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles." },
+    { h: "Who we are", p: "LoadMate connects senders, brokers, transport companies and drivers across Australia. We handle personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles." },
     { h: "What we collect", p: "Your name, email, mobile number, role, business name, ABN and state. The documents you upload so we can verify you (for example ABN certificate, insurance, registration, licence photo). The loads you post and the jobs you take part in. Basic device and usage data to keep the service secure." },
     { h: "Why we collect it", p: "To create and verify your account, show your loads to the right people, run bookings and jobs, keep the platform safe and meet legal duties." },
     { h: "Who can see it", p: "Your business details and loads are visible to other verified members where needed to do business. Your documents are private and only seen by our verification team. We do not sell your information." },

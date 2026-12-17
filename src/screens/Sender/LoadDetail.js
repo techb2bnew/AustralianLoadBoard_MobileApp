@@ -160,7 +160,7 @@ const LoadDetail = ({ navigation, route }) => {
               <AppIcon name="arrow-back" size={22} color={whiteColor} />
             </Pressable>
             <AppText variant="heading" color={whiteColor} style={[BaseStyle.flex, { marginLeft: spacings.large }]}>{T.title}</AppText>
-            {load ? <StatusPill status={load.status} /> : null}
+            {load ? <StatusPill status={load.status} step={load.booking?.step} /> : null}
           </View>
           {load ? (
             <View style={{ marginTop: spacings.large }}>
