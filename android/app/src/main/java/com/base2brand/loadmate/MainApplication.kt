@@ -1,4 +1,4 @@
-package com.loadboardapp
+package com.base2brand.loadmate
 
 import android.app.Application
 import com.facebook.react.PackageList

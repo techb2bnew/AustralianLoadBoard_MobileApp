@@ -1,4 +1,4 @@
-package com.loadboardapp
+package com.base2brand.loadmate
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

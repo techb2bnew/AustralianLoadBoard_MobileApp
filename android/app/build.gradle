@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.loadboardapp"
+    namespace "com.base2brand.loadmate"
     defaultConfig {
-        applicationId "com.loadboardapp"
+        applicationId "com.base2brand.loadmate"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
