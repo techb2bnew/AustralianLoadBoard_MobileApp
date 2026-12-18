@@ -1,5 +1,6 @@
 import { supabase } from "../supabase/client";
 import { ROUTES, TEXT } from "../constants/constant";
+import { forgetDevice } from "./push";
 
 const E = TEXT.errors;
 
@@ -10,7 +11,9 @@ export const friendlyError = (error) => {
   if (m.includes("invalid login")) return E.badLogin;
   if (m.includes("already registered") || m.includes("already been registered")) return E.emailTaken;
   if (m.includes("not confirmed")) return E.notConfirmed;
-  if (m.includes("rate limit") || m.includes("too many")) return E.rateLimit;
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("seconds")) return E.rateLimit;
+  if (m.includes("expired") || m.includes("invalid") && m.includes("token")) return E.badCode;
+  if (m.includes("same") && m.includes("password")) return E.samePassword;
   if (m.includes("network") || m.includes("fetch")) return E.network;
   if (m.includes("password")) return E.passwordShort;
   return E.generic;
@@ -35,7 +38,30 @@ export const signIn = async ({ email, password }) => {
   return {};
 };
 
-export const signOut = () => supabase.auth.signOut();
+// Forgot password: email a 6-digit code, check it, then set a new password.
+export const sendResetCode = async (email) => {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+  return error ? { error: friendlyError(error) } : {};
+};
+
+export const verifyResetCode = async (email, code) => {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "recovery" });
+  return error ? { error: friendlyError(error) } : {};
+};
+
+// The code signs the user in for a moment so the password can change; sign out again afterwards.
+export const setNewPassword = async (password) => {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: friendlyError(error) };
+  await supabase.auth.signOut();
+  return {};
+};
+
+// Stop push notifications to this phone, then sign out.
+export const signOut = async () => {
+  await forgetDevice();
+  return supabase.auth.signOut();
+};
 
 export const getMyProfile = async () => {
   const { data: u } = await supabase.auth.getUser();

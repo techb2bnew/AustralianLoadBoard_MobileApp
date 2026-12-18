@@ -20,11 +20,12 @@ import Notifications from "../screens/Common/Notifications";
 import ReportProblem from "../screens/Sender/ReportProblem";
 import LoadHistory from "../screens/Sender/LoadHistory";
 import { ROUTES } from "../constants/constant";
+import { navigationRef } from "./navigationRef";
 
 const Stack = createNativeStackNavigator();
 
 const RootNavigator = () => (
-  <NavigationContainer>
+  <NavigationContainer ref={navigationRef}>
     <Stack.Navigator initialRouteName={ROUTES.SPLASH} screenOptions={{ headerShown: false }}>
       <Stack.Screen name={ROUTES.SPLASH} component={Splash} options={{ animation: "fade" }} />
       <Stack.Screen name={ROUTES.LOGIN} component={Login} options={{ animation: "fade" }} />

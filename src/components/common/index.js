@@ -25,3 +25,4 @@ export { default as JobCard } from "./JobCard";
 export { default as Avatar } from "./Avatar";
 export { default as ContactSheet } from "./ContactSheet";
 export { default as NotificationBell } from "./NotificationBell";
+export { default as PushBanner } from "./PushBanner";

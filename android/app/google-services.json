@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "99035610790",
+    "project_id": "australiandart",
+    "storage_bucket": "australiandart.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:99035610790:android:440510717b6fa16aeffe67",
+        "android_client_info": {
+          "package_name": "com.base2brand.loadmate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApv6-xiwhTihUPuAnEXDVEKIrndIV_6Rc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

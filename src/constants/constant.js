@@ -204,6 +204,8 @@ export const TEXT = {
     abn: "Enter your 11 digit ABN",
     state: "Please choose your state",
     generic: "Something went wrong. Please try again.",
+    badCode: "That code is wrong or has expired. Please try again or request a new code.",
+    samePassword: "Choose a password different from your old one.",
     badLogin: "Wrong email or password",
     emailTaken: "An account with this email already exists",
     notConfirmed: "Please confirm your email first, then sign in",

@@ -123,3 +123,8 @@ project.ext.vectoricons = [
 ]
 
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+
+// Firebase (push notifications): only switched on once google-services.json is in this folder.
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}

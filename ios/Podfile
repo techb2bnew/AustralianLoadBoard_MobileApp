@@ -8,6 +8,11 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+# Firebase (push notifications) needs dynamic frameworks, which need React Native built from source
+ENV['RCT_USE_PREBUILT_RNCORE'] = '0'
+ENV['RCT_USE_RN_DEP'] = '0'
+use_frameworks! :linkage => :dynamic
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
@@ -30,5 +35,13 @@ target 'LoadBoardApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # image-picker uses UTType, which dynamic frameworks must link themselves
+    installer.pods_project.targets.each do |t|
+      next unless t.name == 'react-native-image-picker'
+      t.build_configurations.each do |c|
+        c.build_settings['OTHER_LDFLAGS'] = '$(inherited) -framework UniformTypeIdentifiers'
+      end
+    end
   end
 end
