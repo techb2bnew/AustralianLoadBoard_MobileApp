@@ -9,19 +9,19 @@ export const getFullProfile = async () => {
   if (!u?.user) return { error: FAIL };
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, role, state, status, created_at, company_id, avatar_path, companies(id, name, abn, state)")
+    .select("id, full_name, email, phone, role, state, status, created_at, company_id, member_role, avatar_path, companies(id, name, abn, state, truck_types)")
     .eq("user_id", u.user.id)
     .maybeSingle();
   if (error || !data) return { error: error ? friendlyError(error) : FAIL };
   return { profile: data, company: data.companies || null };
 };
 
-// input: { name, phone, state, business, abn }. Business details only when the person has a company.
+// input: { name, phone, state, business, abn, truckTypes }. Business details only when the person has a company.
 export const saveProfile = async (profile, input) => {
   const { error } = await supabase.from("profiles").update({ full_name: input.name.trim(), phone: input.phone.replace(/\s/g, ""), state: input.state }).eq("id", profile.id);
   if (error) return { error: friendlyError(error) };
   if (profile.company_id && input.business !== undefined) {
-    const { error: ce } = await supabase.from("companies").update({ name: input.business.trim(), abn: input.abn.replace(/\s/g, ""), state: input.state }).eq("id", profile.company_id);
+    const { error: ce } = await supabase.from("companies").update({ name: input.business.trim(), abn: input.abn.replace(/\s/g, ""), state: input.state, ...(input.truckTypes ? { truck_types: input.truckTypes } : {}) }).eq("id", profile.company_id);
     if (ce) return { error: /abn/i.test(ce.message || "") ? "That ABN does not look valid." : friendlyError(ce) };
   }
   return {};

@@ -542,6 +542,8 @@ export const TEXT = {
       documents: "Documents",
       documentsNote: "View what you uploaded, or update a document. Documents are saved as soon as you upload them.",
       abnNote: "Changing your ABN may need to be checked again by our team.",
+      trucks: "Truck types you run",
+      trucksNote: "We send you an alert when a new load needs one of these. Leave empty for no alerts.",
       noCompany: "This account has no business details.",
       photo: "Profile photo",
       photoNote: "Only you and our team can see it.",

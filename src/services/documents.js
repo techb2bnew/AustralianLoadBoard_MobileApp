@@ -49,8 +49,10 @@ export const pickImage = async (source, options) => {
 
 // Upload the file to private storage (folder = profile id) and record it for admin review.
 export const uploadDocument = async (profileId, kind, asset) => {
-  const type = asset.type || "image/jpeg";
-  const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+  // iOS reports "image/jpg"; the bucket only accepts the standard names
+  const raw = asset.type || "";
+  const ext = raw.includes("png") ? "png" : raw.includes("webp") ? "webp" : "jpg";
+  const type = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
   const path = `${profileId}/${kind}-${Date.now()}.${ext}`;
 
   const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, decode(asset.base64), { contentType: type, upsert: false });

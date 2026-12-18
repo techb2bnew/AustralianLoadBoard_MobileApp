@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { AppButton, AppIcon, AppInput, AppText, Avatar, ConfirmDialog, DocRows, OptionSelect, ScreenWrapper, SuccessModal } from "../../components/common";
-import { AU_STATES, TEXT } from "../../constants/constant";
+import { AU_STATES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { getFullProfile, saveProfile } from "../../services/profile";
@@ -14,7 +14,7 @@ const T = TEXT.sender.edit;
 
 const EditProfile = ({ navigation }) => {
   const [profile, setProfile] = useState(null);
-  const [form, setForm] = useState({ name: "", phone: "", state: "", business: "", abn: "" });
+  const [form, setForm] = useState({ name: "", phone: "", state: "", business: "", abn: "", trucks: [] });
   const [errors, setErrors] = useState({});
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ const EditProfile = ({ navigation }) => {
     getFullProfile().then((r) => {
       if (r.error) { setLoadError(r.error); return; }
       setProfile(r.profile);
-      setForm({ name: r.profile.full_name || "", phone: r.profile.phone || "", state: r.profile.state || "", business: r.company?.name || "", abn: r.company?.abn || "" });
+      setForm({ name: r.profile.full_name || "", phone: r.profile.phone || "", state: r.profile.state || "", business: r.company?.name || "", abn: r.company?.abn || "", trucks: r.company?.truck_types || [] });
     });
   }, []);
 
@@ -57,6 +57,8 @@ const EditProfile = ({ navigation }) => {
   };
 
   const hasCompany = !!profile?.company_id;
+  const isOwnerCarrier = profile?.role === "carrier" && profile?.member_role === "owner";
+  const toggleTruck = (k) => setForm((f) => ({ ...f, trucks: f.trucks.includes(k) ? f.trucks.filter((x) => x !== k) : [...f.trucks, k] }));
   const submit = async () => {
     const e = {};
     if (!form.name.trim()) e.name = TEXT.errors.required;
@@ -70,7 +72,7 @@ const EditProfile = ({ navigation }) => {
     setSaveError("");
     if (Object.keys(e).length) return;
     setBusy(true);
-    const res = await saveProfile(profile, { name: form.name, phone: form.phone, state: form.state, business: hasCompany ? form.business : undefined, abn: form.abn });
+    const res = await saveProfile(profile, { name: form.name, phone: form.phone, state: form.state, business: hasCompany ? form.business : undefined, abn: form.abn, truckTypes: isOwnerCarrier ? form.trucks : undefined });
     setBusy(false);
     if (res.error) setSaveError(res.error); else setDone(true);
   };
@@ -118,6 +120,22 @@ const EditProfile = ({ navigation }) => {
               <AppInput required label={T.business} icon="business-outline" value={form.business} onChangeText={set("business")} error={errors.business} />
               <AppInput required label={T.abn} icon="document-text-outline" value={form.abn} onChangeText={(v) => set("abn")(cleanAbn(v))} keyboardType="number-pad" maxLength={ABN_MAX} error={errors.abn} />
               <AppText variant="caption" muted style={{ marginBottom: spacings.large }}>{T.abnNote}</AppText>
+              {isOwnerCarrier ? (
+                <View style={{ marginBottom: spacings.large }}>
+                  <AppText variant="label">{T.trucks}</AppText>
+                  <View style={[BaseStyle.flexDirectionRow, { flexWrap: "wrap", marginTop: spacings.normal }]}>
+                    {TRUCK_TYPES.map((t) => {
+                      const on = form.trucks.includes(t.key);
+                      return (
+                        <Pressable key={t.key} onPress={() => toggleTruck(t.key)} style={[local.chip, { marginRight: spacings.normal, marginBottom: spacings.normal, backgroundColor: on ? primaryColor : whiteColor, borderWidth: 1, borderColor: on ? primaryColor : borderColor }]}>
+                          <AppText variant="label" color={on ? whiteColor : primaryColor}>{t.label}</AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <AppText variant="caption" muted>{T.trucksNote}</AppText>
+                </View>
+              ) : null}
             </>
           ) : null}
           {saveError ? <AppText variant="caption" color={errorColor} style={[BaseStyle.textAlign, { marginBottom: spacings.normal }]}>{saveError}</AppText> : null}
