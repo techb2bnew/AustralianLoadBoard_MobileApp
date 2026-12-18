@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import useLive from "../../hooks/useLive";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppButton, AppIcon, AppText, ConfirmDialog, HeaderBand, StatusPill } from "../../components/common";
+import { AppButton, AppIcon, AppText, ConfirmDialog, HeaderBand, ReportCard, StatusPill } from "../../components/common";
 import { JOB_STEPS, ROUTES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
@@ -111,7 +111,7 @@ const Tracking = ({ booking }) => (
 );
 
 const LoadDetail = ({ navigation, route }) => {
-  const { id, market, canBook, job, broker, driver } = route.params;
+  const { id, market, canBook, job, broker, driver, showReport } = route.params;
   const [load, setLoad] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -190,6 +190,8 @@ const LoadDetail = ({ navigation, route }) => {
                 <Info icon="document-text-outline" label={T.notes} value={load.notes} />
                 <Info icon="time-outline" label={T.posted} value={prettyDate(load.created_at?.slice(0, 10))} last />
               </View>
+
+              {showReport ? <ReportCard loadId={load.id} /> : null}
 
               {market && canBook && load.status === "open" ? <CarrierActions broker={broker} load={load} onBooked={() => navigation.goBack()} /> : null}
               {!market && !job && load.status === "open" ? <SenderOffers loadId={load.id} onChanged={fetchLoad} /> : null}

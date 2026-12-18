@@ -15,8 +15,8 @@ const TONES = {
 
 // Small coloured label for a load status (open, booked, closed, removed).
 // Once the load is booked and a job step is given, it shows that step instead (Dispatched, In transit...).
-const StatusPill = ({ status, step }) => {
-  const info = status === "booked" && JOB_STEPS[step] ? { label: JOB_STEPS[step], tone: step >= 4 ? "success" : "primary" } : LOAD_STATUS[status] || LOAD_STATUS.closed;
+const StatusPill = ({ status, step, label, tone }) => {
+  const info = label ? { label, tone: tone || "primary" } : status === "booked" && JOB_STEPS[step] ? { label: JOB_STEPS[step], tone: step >= 4 ? "success" : "primary" } : LOAD_STATUS[status] || LOAD_STATUS.closed;
   const [bg, fg] = TONES[info.tone];
   return (
     <View style={[BaseStyle.alignSelfStart, { backgroundColor: bg, paddingHorizontal: spacings.normalx, paddingVertical: spacings.xsmall, borderRadius: spacings.ExtraLarge }]}>

@@ -158,6 +158,7 @@ const SenderProfile = ({ navigation }) => {
           <View style={[CARD, { marginTop: spacings.ExtraLarge }]}>
             <Row icon="create-outline" label={T.editBtn} onPress={() => navigation.navigate(ROUTES.EDIT_PROFILE)} />
             <Row icon="folder-open-outline" label={T.documents} value={docs ? T.documentsSub(docs.verified, docs.total) : ""} onPress={() => navigation.navigate(ROUTES.DOCUMENTS, { fromProfile: true })} />
+            <Row icon="flag-outline" label={T.myReports} onPress={() => navigation.navigate(ROUTES.MY_REPORTS)} />
             <Row icon="shield-checkmark-outline" label={T.privacy} onPress={() => navigation.navigate(ROUTES.PRIVACY)} />
             <Row icon="chatbubble-ellipses-outline" label={T.contact} onPress={() => setContactOpen(true)} last />
           </View>

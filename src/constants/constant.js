@@ -23,6 +23,7 @@ export const ROUTES = {
   EDIT_PROFILE: "EditProfile",
   PRIVACY: "PrivacyPolicy",
   REPORT: "ReportProblem",
+  MY_REPORTS: "MyReports",
   LOAD_HISTORY: "LoadHistory",
 };
 
@@ -370,6 +371,8 @@ export const TEXT = {
     statDrivers: "Drivers",
     statBoard: "On the board",
     findCta: "Find loads",
+    newLoads: "New loads",
+    pendingPill: "Pending",
     activeJobs: "Active jobs",
     seeAll: "See all",
     jobsTitle: "My jobs",
@@ -443,7 +446,8 @@ export const TEXT = {
     statPosted: "Posted",
     statBooked: "Booked",
     findCta: "Find loads",
-    newOnBoard: "New on the board",
+    newOnBoard: "New loads",
+    pendingPill: "Pending",
     seeAll: "See all",
     findTitle: "Find loads",
     findSub: (n) => (n === 1 ? "1 open load" : `${n} open loads`),
@@ -513,6 +517,21 @@ export const TEXT = {
     postedMsg: "Your load is live. Carriers and brokers can see it now.",
     postAnother: "Post another",
     viewLoads: "View my loads",
+    myReports: {
+      title: "My reports",
+      count: (n) => (n === 1 ? "1 report" : `${n} reports`),
+      empty: { title: "No reports yet", sub: "Problems you report on a booked load will show here, with their status." },
+      open: "Under review",
+      resolved: "Resolved",
+      sent: "Sent",
+      resolvedOn: "Resolved",
+      noLoad: "Load not available",
+      response: "Response from our team",
+      noReply: "Our team marked this as resolved.",
+      yourReport: "Your report",
+      youWrote: "What you wrote",
+      waiting: "Our team is still looking into this. We will let you know when there is a response.",
+    },
     report: {
       title: "Report a problem",
       sub: "Tell us what went wrong with this load. Our team will look into it.",
@@ -612,6 +631,7 @@ export const TEXT = {
       editBtn: "Edit profile",
       documents: "My documents",
       documentsSub: (done, total) => (total ? `${done} of ${total} verified` : "No documents needed"),
+      myReports: "My reports",
       privacy: "Privacy policy",
       contact: "Contact us",
       deleteAccount: "Delete account",
@@ -638,24 +658,18 @@ export const TEXT = {
   },
 };
 
-
-
-// SMTP_HOST=smtp.gmail.com
-// SMTP_PORT=587
-// SMTP_USER=b2bcampus@gmail.com
-// SMTP_PASSWORD=aeitbdnrklopjatgy
-
 // In-app privacy policy (short form). The full version is on the web: keep both in step. Have a lawyer review before launch.
 export const PRIVACY = {
   title: "Privacy policy",
   updated: "Last updated December 2026",
   sections: [
     { h: "Who we are", p: "LoadMate connects senders, brokers, transport companies and drivers across Australia. We handle personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles." },
-    { h: "What we collect", p: "Your name, email, mobile number, role, business name, ABN and state. The documents you upload so we can verify you (for example ABN certificate, insurance, registration, licence photo). The loads you post and the jobs you take part in. Basic device and usage data to keep the service secure." },
-    { h: "Why we collect it", p: "To create and verify your account, show your loads to the right people, run bookings and jobs, keep the platform safe and meet legal duties." },
-    { h: "Who can see it", p: "Your business details and loads are visible to other verified members where needed to do business. Your documents are private and only seen by our verification team. We do not sell your information." },
+    { h: "What we collect", p: "Your name, email, mobile number, role, business name, ABN and state. The documents you upload so we can verify you (for example ABN certificate, insurance, registration, licence photo). Your optional profile photo, and the delivery proof photos, receiver name and note you add when you finish a job. The loads you post and the jobs you take part in. Your push notification token and basic device data to keep the service secure. We do not collect your location." },
+    { h: "Why we collect it", p: "To create and verify your account, show your loads to the right people, run bookings and jobs, send you notifications about them (including new loads that suit the truck types you run), keep the platform safe and meet legal duties." },
+    { h: "Who can see it", p: "Your business details and loads are visible to other verified members where needed to do business. Your documents are private and only seen by our verification team. Delivery proof is visible to the people on that job. We do not sell your information." },
+    { h: "Where it is stored", p: "Our database and files are hosted in Japan (Tokyo). Push notifications are delivered through Google, which may handle your device token and the notification text outside Australia." },
     { h: "How long we keep it", p: "While your account is open and as the law requires for records. When you delete your account we remove your login, documents and open loads, and keep only an anonymous record of past jobs." },
-    { h: "Your choices", p: "You can edit your details in Profile, and delete your account in Profile at any time. You can ask for a copy of your information or make a complaint using the contact details below." },
+    { h: "Your choices", p: "You can edit your details in Profile, and delete your account in Profile at any time. You can turn off notifications, or camera and photo access, in your phone settings. You can ask for a copy of your information or make a complaint using the contact details below. If we cannot resolve it, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au)." },
     { h: "Security", p: "Data is sent over encrypted connections. Documents are stored privately and are only available to you and our verification team." },
     { h: "Contact", p: "For privacy questions, contact us using the details on our website." },
   ],

@@ -65,7 +65,7 @@ const BrokerHome = ({ navigation, route }) => {
           {!board && !error ? <ActivityIndicator color={primaryColor} /> : null}
           {error ? <AppText variant="body" color={errorColor}>{error}</AppText> : null}
           {board && board.length === 0 ? <EmptyLoads title={T.emptyBoard.title} subtitle={T.emptyBoard.sub} /> : null}
-          {(board || []).slice(0, 5).map((l) => <LoadCard key={l.id} load={l} onPress={() => navigation.navigate(ROUTES.LOAD_DETAIL, { id: l.id, market: true, canBook: true, broker: true })} />)}
+          {(board || []).slice(0, 5).map((l) => <LoadCard key={l.id} load={l} pill={T.pendingPill} onPress={() => navigation.navigate(ROUTES.LOAD_DETAIL, { id: l.id, market: true, canBook: true, broker: true })} />)}
         </View>
       </ScrollView>
     </View>

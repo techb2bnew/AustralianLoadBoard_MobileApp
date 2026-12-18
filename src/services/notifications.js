@@ -23,9 +23,11 @@ export const markAllRead = () => supabase.from("notifications").update({ read_at
 export const targetFor = (n, role) => {
   const id = n.data?.load_id;
   if (!id) return null;
-  if (role === "driver") return { id, job: true, driver: true };
-  if (role === "carrier") return n.kind === "job_step" ? { id, job: true } : { id, market: true, canBook: true };
-  return { id };
+  // A reply to my report opens the load with the report response on top.
+  const extra = n.kind === "report_resolved" ? { showReport: true } : {};
+  if (role === "driver") return { id, job: true, driver: true, ...extra };
+  if (role === "carrier") return n.kind === "job_step" || n.kind === "report_resolved" ? { id, job: true, ...extra } : { id, market: true, canBook: true };
+  return { id, ...extra };
 };
 
 export const timeAgo = (iso) => {

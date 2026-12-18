@@ -10,14 +10,14 @@ import { JOB_STEPS } from "../../constants/constant";
 import { whiteColor, borderColor, primaryColor } from "../../constants/Color";
 
 // One load in a list: route, category, pickup date, price and status
-const LoadCard = ({ load, onPress }) => (
+const LoadCard = ({ load, onPress, pill }) => (
   <Pressable
     onPress={onPress}
     style={[BaseStyle.borderRadius10, BaseStyle.borderWidth1, { backgroundColor: whiteColor, borderColor, padding: spacings.large, marginBottom: spacings.normalx }]}
   >
     <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween]}>
       <AppText variant="caption" muted>{load.id}</AppText>
-      <StatusPill status={load.status} />
+      <StatusPill status={load.status} label={pill} />
     </View>
     <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, { marginTop: spacings.normal }]}>
       <AppText variant="subheading" style={BaseStyle.flex} numberOfLines={1}>{load.from_place}</AppText>

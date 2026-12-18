@@ -2,12 +2,13 @@ import React, { useCallback, useState } from "react";
 import useLive from "../../hooks/useLive";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppText, EmptyLoads, HeaderBand, JobCard } from "../../components/common";
+import { AppText, EmptyLoads, HeaderBand, JobCard, LoadCard } from "../../components/common";
 import { OVERLAP } from "../../components/common/HeaderBand";
 import { ROUTES, TEXT } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
 import { getMarketLoads } from "../../services/loads";
+import { getFullProfile } from "../../services/profile";
 import { getDrivers, getMyJobs, getMyOpenOffers } from "../../services/offers";
 import { money } from "../../services/loads";
 import { primaryColor, whiteColor, whiteOpacity7, errorColor, warningColor, borderColor, backgroundColor } from "../../constants/Color";
@@ -27,19 +28,23 @@ const CarrierHome = ({ navigation, route }) => {
   const [drivers, setDrivers] = useState(null);
   const [board, setBoard] = useState(null);
   const [offers, setOffers] = useState(null);
+  const [myTrucks, setMyTrucks] = useState([]);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [a, b, c, d] = await Promise.all([getMyJobs(), getDrivers(), getMarketLoads(), getMyOpenOffers()]);
+    const [a, b, c, d, me] = await Promise.all([getMyJobs(), getDrivers(), getMarketLoads(), getMyOpenOffers(), getFullProfile()]);
     if (a.error || b.error || c.error || d.error) setError(a.error || b.error || c.error || d.error);
-    else { setError(""); setJobs(a.jobs); setDrivers(b.drivers); setBoard(c.loads); setOffers(d.offers); }
+    else { setError(""); setJobs(a.jobs); setDrivers(b.drivers); setBoard(c.loads); setOffers(d.offers); setMyTrucks(me.company?.truck_types || []); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   useLive(["bookings", "loads", "profiles", "offers"], load);
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
   const active = (jobs || []).filter((j) => j.step < 5);
+  // Newest open loads first; loads that suit my truck types go to the top.
+  const fits = (l) => !l.truck_type || myTrucks.includes(l.truck_type);
+  const fresh = [...(board || []).filter(fits), ...(board || []).filter((l) => !fits(l))].slice(0, 3);
 
   return (
     <View style={[BaseStyle.flex, { backgroundColor }]}>
@@ -69,6 +74,16 @@ const CarrierHome = ({ navigation, route }) => {
                   </Pressable>
                 );
               })}
+            </View>
+          ) : null}
+
+          {fresh.length > 0 ? (
+            <View style={{ marginTop: spacings.ExtraLarge2x }}>
+              <View style={[BaseStyle.flexDirectionRow, BaseStyle.alignItemsCenter, BaseStyle.justifyContentSpaceBetween, { marginBottom: spacings.large }]}>
+                <AppText variant="heading">{T.newLoads}</AppText>
+                <AppText variant="label" color={primaryColor} onPress={() => navigation.navigate("FindLoads")}>{T.seeAll}</AppText>
+              </View>
+              {fresh.map((l) => <LoadCard key={l.id} load={l} pill={T.pendingPill} onPress={() => navigation.navigate(ROUTES.LOAD_DETAIL, { id: l.id, market: true, canBook: true })} />)}
             </View>
           ) : null}
 

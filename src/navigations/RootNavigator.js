@@ -18,6 +18,7 @@ import EditProfile from "../screens/Sender/EditProfile";
 import PrivacyPolicy from "../screens/Sender/PrivacyPolicy";
 import Notifications from "../screens/Common/Notifications";
 import ReportProblem from "../screens/Sender/ReportProblem";
+import MyReports from "../screens/Sender/MyReports";
 import LoadHistory from "../screens/Sender/LoadHistory";
 import { ROUTES } from "../constants/constant";
 import { navigationRef } from "./navigationRef";
@@ -39,6 +40,7 @@ const RootNavigator = () => (
       <Stack.Screen name={ROUTES.NOTIFICATIONS} component={Notifications} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.PRIVACY} component={PrivacyPolicy} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.REPORT} component={ReportProblem} options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name={ROUTES.MY_REPORTS} component={MyReports} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.LOAD_HISTORY} component={LoadHistory} options={{ animation: "slide_from_right" }} />
       <Stack.Screen name={ROUTES.BROKER_TABS} component={BrokerTabs} options={{ animation: "fade", gestureEnabled: false }} />
       <Stack.Screen name="PostLoadFull" component={PostLoad} options={{ animation: "slide_from_bottom" }} />

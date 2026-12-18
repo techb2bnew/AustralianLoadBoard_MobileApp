@@ -19,6 +19,7 @@ const LOOKS = {
   offer_declined: look("close-circle-outline", errorColor, errorSoftColor),
   load_booked: look("checkmark-circle-outline", successColor, successSoftColor),
   new_load: look("cube-outline", primaryColor, primarySoftColor),
+  report_resolved: look("flag-outline", successColor, successSoftColor),
   job_step: look("navigate-outline", primaryColor, primarySoftColor),
   driver_assigned: look("person-add-outline", primaryColor, primarySoftColor),
   driver_added: look("people-outline", primaryColor, primarySoftColor),
