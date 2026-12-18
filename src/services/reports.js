@@ -1,6 +1,7 @@
 import { supabase } from "../supabase/client";
 
 const FAIL_LIST = "Could not load your reports. Check your connection and try again.";
+const FAIL_CONTACTS = "Could not load contact details. Check your connection and try again.";
 const FAIL = "Could not send the report. Check your connection and try again.";
 // Messages written on purpose in the database function (migration 0016) are safe to show as they are.
 const SAFE = ["already have an open report", "not part of this load", "once the load has been booked", "at least 10 characters", "under 500 characters", "Nobody to report"];
@@ -24,6 +25,13 @@ export const getReportsForLoad = async (loadId) => {
     .order("created_at", { ascending: false });
   if (error) return { error: FAIL_LIST };
   return { reports: data || [] };
+};
+
+// Who I can call on this job (database function 0033). Empty once the job is complete.
+export const getContacts = async (loadId) => {
+  const { data, error } = await supabase.rpc("load_contacts", { p_load_id: loadId });
+  if (error) return { error: FAIL_CONTACTS };
+  return { contacts: data || [] };
 };
 
 // Reports the other side of a booked load. The database picks who that is.

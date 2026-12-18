@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import useLive from "../../hooks/useLive";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AppButton, AppIcon, AppText, ConfirmDialog, HeaderBand, ReportCard, StatusPill } from "../../components/common";
+import { AppButton, AppIcon, AppText, ConfirmDialog, ContactCard, HeaderBand, ReportCard, StatusPill } from "../../components/common";
 import { JOB_STEPS, ROUTES, TEXT, TRUCK_TYPES } from "../../constants/constant";
 import { BaseStyle } from "../../constants/Style";
 import { spacings } from "../../constants/Fonts";
@@ -199,6 +199,7 @@ const LoadDetail = ({ navigation, route }) => {
               {job && load.booking && !broker ? <JobStatus booking={load.booking} onChanged={fetchLoad} /> : null}
               {job && load.booking && broker ? <PassToCarriers booking={load.booking} child={child} onChanged={fetchLoad} onOpenChild={(cid) => navigation.push(ROUTES.LOAD_DETAIL, { id: cid })} /> : null}
               {!market && load.booking && load.booking.step >= 5 ? <ProofCard bookingId={load.booking.id} /> : null}
+              {!market && load.booking ? <ContactCard loadId={load.id} /> : null}
               {market ? null : <Tracking booking={driver && load.booking ? { ...load.booking, agreed_rate: null } : load.booking} />}
 
               <View style={[BaseStyle.flexDirectionRow, { marginTop: spacings.ExtraLarge }]}>
